@@ -1,0 +1,11 @@
+/* perf-guard — スクロールを滑らかに（デザイン案だけ。project.json の css）。
+   依頼側 2026-10-25「サイト全体のスクロールのガタガタを無くしたい。早くスクロールしたときもスムーズに。特にスマホ。セクションをピタッと止めるやり方がスムーズさを阻害しないように」
+   ・吸着（scroll-snap、About・名前の由来・終景の 3 か所の proximity）をやめる: スマホの慣性スクロールが止まる間際に吸着点へ引き戻され、ガタつきの元だった。
+     「ピタッと止まる」感じは、画面に固定する舞台（sticky。About・Purpose/Mission/Vision・名前の由来・終景）で作る（スクロール位置は勝手に動かさない）
+   ・スマホは、固定のヘッダーと上に戻るボタンのすりガラス（下を流れる内容をこまごとにぼかし直す）をやめ、ほぼ不透明の地に。
+     文字の出方のぼけ（Mission の 1 字ずつ・Vision の字）もやめ、透明度と移動だけに */
+html { scroll-snap-type: none !important; }
+@media (max-width: 767px), (pointer: coarse) {
+  .hed.is-scrolled { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; background: color-mix(in srgb, var(--cds-bg) 95%, transparent) !important; }
+  .pmv-c, .pmv-v { filter: none !important; }
+}

@@ -1,0 +1,10 @@
+/* teaser-expand — 招待の面（Luxury AI。offer-rows-editorial の .ofr__tsr）の暗い灰の面が、中央の小さな四角から広がって背面全体を覆う（デザイン案だけ。project.json の css）。
+   依頼側 2026-10-25「中央から、背景のダークグレイの四角が出てきて全体の背面を覆う。参考 ai-model.jp/movie」
+   参考の実測: 事例の章の暗い面が、前の章の上に内側へ下がった四角（左右に余白）で現れ、スクロールに合わせて画面いっぱいまで広がる。
+   ここでは runtime の [data-progress] の --p（面の上端が画面の下端 → 画面の 40% の高さで 0 → 1）に合わせて、
+   PC は左右 16%・上下 22%、SP は左右 10%・上下 14% 内側の四角（角は 24px の丸み）から、画面いっぱい（角 0）へ。最初から不透明（ワイヤーの「透明 → 不透明」はやめる） */
+.ofr__tsr { --ex: calc(1 - var(--p, 1)); }
+.ofr__tsr .va { opacity: 1; clip-path: inset(calc(var(--ex) * 22%) calc(var(--ex) * 16%) round calc(var(--ex) * 24px)); transition: clip-path 0.15s linear; will-change: clip-path; }
+@media (max-width: 767px) { .ofr__tsr .va { clip-path: inset(calc(var(--ex) * 14%) calc(var(--ex) * 10%) round calc(var(--ex) * 20px)); } }
+.is-static .ofr__tsr .va { clip-path: none; }
+@media (prefers-reduced-motion: reduce) { .ofr__tsr .va { clip-path: none; transition: none; } }

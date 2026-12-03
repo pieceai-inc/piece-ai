@@ -1,0 +1,56 @@
+/* header-editorial — 透明 → 薄い帯、JP EN 切替
+   出典: tech.garage.co.jp（y > 24 で浮く .6s ease-out-expo）、LEARNED-RULES §9（言語切替・ハンバーガーの寸法）、littleplains.com（hover は透明度 0.5s）。
+   読込時は Hero の見出しのあとに 0.9s で現れる（Master Prompt §11: 最初の数秒は思想との出会いに使う） */
+/* 下へスクロールすると退き（0.6s）、上へ戻すと即座に現れる（0.45s）。非対称とヒステリシスは runtime の [data-header-hide]（PLAYBOOK §6、出典: Cuolega C案 c-top のヘッダー） */
+.hed { position: fixed; top: 0; left: 0; right: 0; z-index: 50; height: 72px; color: var(--cds-text); background: transparent; transform: translateY(0);
+  transition: background-color 0.6s var(--cds-ease-out), height 0.6s var(--cds-ease-out), box-shadow 0.6s var(--cds-ease-out), transform 0.45s var(--cds-ease-out); }
+.hed.is-hidden { transform: translateY(-100%); transition-duration: 0.6s, 0.6s, 0.6s, 0.6s; }
+.hed.is-scrolled { height: 60px; background: color-mix(in srgb, var(--cds-bg) 82%, transparent); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+.is-js .hed { opacity: 0; animation: hedIn 0.9s var(--cds-ease) 1.8s both; }
+@keyframes hedIn { from { opacity: 0; } to { opacity: 1; } }
+.is-static .hed { animation: none; opacity: 1; }
+.hed__in { display: flex; align-items: center; gap: 40px; height: 100%; max-width: var(--cds-wrap); margin: 0 auto; padding-inline: var(--cds-gutter); }
+/* ブランド名は表示語の書体（ロゴが来たら <img> に差し替える。SVG ロゴはパーツに持ち込まない） */
+.hed__brand { font-family: var(--cds-font-display, var(--cds-font-en)); font-weight: 500; font-size: 20px; line-height: 1; letter-spacing: 0.01em; color: var(--cds-text); white-space: nowrap; }
+/* ナビ: 14px / 500、hover と現在地は透明度（13px / 400 / 0.68 は「細く小さすぎる」依頼側 2026-10-17） */
+.hed__nav { display: flex; gap: 36px; margin-left: auto; }
+.hed__nav a { position: relative; padding: 10px 0; font-size: 14px; font-weight: 500; line-height: 1; letter-spacing: 0.04em; color: var(--cds-text); opacity: 0.84; white-space: nowrap; transition: opacity 0.7s var(--cds-ease); }
+.hed__nav a.is-active { opacity: 1; }
+/* hover: 1px の下線が左から引かれる（入り 0.4s / 戻り 0.6s）。現在地は透明度だけで示し、線は hover の間だけ（依頼側 2026-10-17「hover に一定綺麗なインタラクション」） */
+.hed__nav a::after { content: ""; position: absolute; left: 0; right: 0; bottom: 4px; height: 1px; background: currentColor; transform: scaleX(0); transform-origin: left center; transition: transform 0.9s var(--cds-ease); }
+@media (hover: hover) { .hed__nav a:hover { opacity: 1; } .hed__nav a:hover::after { transform: scaleX(1); transition-duration: 0.6s; } }
+/* 言語切替（LEARNED-RULES §9: 「JP  EN」の 2 語、左に 1px の罫、選択中が白、focus の枠は出さない） */
+.hed__lang, .hed-menu__lang { display: flex; align-items: center; gap: 14px; padding-left: 20px; border-left: 1px solid var(--cds-rule); }
+.hed__lang button, .hed-menu__lang button { padding: 10px 0; border: 0; background: none; cursor: pointer; font-family: var(--cds-font-en); font-size: 13px; font-weight: 500; line-height: 1; letter-spacing: 0.14em; color: var(--cds-text); opacity: 0.45; transition: opacity 0.4s var(--cds-ease); }
+.hed__lang button.is-on, .hed-menu__lang button.is-on { opacity: 1; }
+.hed__lang button:focus-visible, .hed-menu__lang button:focus-visible { outline: none; opacity: 1; }
+@media (hover: hover) { .hed__lang button:hover, .hed-menu__lang button:hover { opacity: 1; } }
+/* ハンバーガー（PC では出さない） */
+.hed__menu { display: none; }
+.hed-menu { display: none; }
+@media (max-width: 1100px) {
+  .hed__nav { display: none; }
+  .hed__lang { margin-left: auto; }
+  /* 3 本線 20×1.5・ピッチ 6。44px の箱は右の余白へ 12px はみ出させ、線の右端をページ余白に揃える（LEARNED-RULES §9） */
+  .hed__menu { position: relative; display: block; width: 44px; height: 44px; margin-right: -12px; padding: 0; border: 0; background: none; cursor: pointer; }
+  .hed__bar { position: absolute; right: 12px; width: 20px; height: 1.5px; background: var(--cds-text); transition: transform 0.45s var(--cds-ease-out), opacity 0.3s; }
+  .hed__bar:nth-child(1) { top: 15.25px; } .hed__bar:nth-child(2) { top: 21.25px; } .hed__bar:nth-child(3) { top: 27.25px; }
+  .hed__menu[aria-expanded="true"] .hed__bar:nth-child(1) { transform: translateY(6px) rotate(45deg); }
+  .hed__menu[aria-expanded="true"] .hed__bar:nth-child(2) { opacity: 0; }
+  .hed__menu[aria-expanded="true"] .hed__bar:nth-child(3) { transform: translateY(-6px) rotate(-45deg); }
+  /* 全面の地に大きなリンク、項目は .05s ずつ（LEARNED-RULES §9 / runtime の menu） */
+  .hed-menu { display: flex; flex-direction: column; justify-content: flex-end; gap: 40px; position: fixed; inset: 0; z-index: 45; padding: 96px var(--cds-gutter) 48px; background: var(--cds-bg); color: var(--cds-text); opacity: 0; pointer-events: none; transition: opacity 0.4s var(--cds-ease-out); }
+  .hed-menu.is-open { opacity: 1; pointer-events: auto; }
+  .hed-menu__nav { display: grid; gap: 18px; }
+  .hed-menu__nav a { display: block; font-family: var(--cds-font-display, var(--cds-font-en)); font-weight: 300; font-size: clamp(32px, 9vw, 44px); line-height: 1.15; letter-spacing: -0.01em; color: var(--cds-text); transform: translateY(12px); opacity: 0; transition: transform 0.6s var(--cds-ease-out) calc(var(--i, 0) * 0.05s), opacity 0.6s var(--cds-ease-out) calc(var(--i, 0) * 0.05s); }
+  .hed-menu.is-open .hed-menu__nav a { transform: none; opacity: 1; }
+  .hed-menu__lang { padding-left: 0; border-left: 0; }
+  body.menu-open { overflow: hidden; }
+}
+@media (max-width: 767px) {
+  .hed { height: 60px; }
+  .hed.is-scrolled { height: 56px; }
+  .hed__in { gap: 20px; }
+  .hed__brand { font-size: 18px; }
+  .hed__lang { padding-left: 14px; gap: 10px; }
+}

@@ -1,0 +1,41 @@
+/* company-editorial — 会社概要（company.html）
+   依頼側 2026-11-08「COMPANY（会社概要）として新しいページを追加。既存のデザインシステム・余白・タイポグラフィに合わせる」
+   → 同日「文字組み・チャンク化を洗練。余計な罫線は使わず」→「Company／会社概要の位置が不自然。下の本文と頭を揃える」「頭で揃っている文字は全て白」
+   → 同日「まだレイアウトにまとまりがない。余白・文字組を修正。参考 richka.co.jp/company/profile/、brue.co.jp/company/」
+   参考 brue の実測（1440）: 表は左から 34%（x 494）・幅 920、項目名の列 212（23%）、行は上下 20 の余白で 65 の高さ（文字 14.9・行送り 23.9）、
+     項目名と値は同じ大きさ・同じ太さ、見出しは左の列で上端を表の 1 行目にそろえる。行の間の 1px の灰色の罫は、このサイトでは横罫を外してきたので使わない
+   ここでは: 見出し（Company／会社概要）を 12 列の左 4 列、表を右 8 列（34% ≒ 4/12）。見出しの上端 ＝ 表の 1 行目の上端。
+     表の行は同じ間隔で並べる（行の間 40 ＋ 文字 16・行送り 1.6 ＝ 65.6、参考の 65 と同じ）。塊ごとの段差はやめた。
+     項目名の列 ＝ 右 8 列の 1/4（参考の 23% に近い）。項目名は和英で切り替わる短い語（会社名・代表者・設立・所在地・事業内容）にし、
+     値と同じ 16px・同じ太さで、色だけ二次色。値の列（英文社名・役職・事業内容の札）は本文色。960 以下は見出しの下に表を積む
+   2026-11-08「文字組みはベースのまま、余白をもう少し洗練させて緊張感を出す」: 文字の大きさ・太さ・色は変えず、余白だけ締めた。
+     実測（1440）で項目名（幅 64）と値の間が 150 空き、行の送り 65.6 と事業内容の札の送り 35.6 が別々の拍で、間延びして見えていた。
+     ・項目名の列を 1/4 の可変幅（185）→ 8em（128）に。事業内容の札の列も同じ 8em にし、項目名・値・事業内容の 3 本の縦の線を 160 の等間隔に並べた
+     ・行の間 40 → 32。行の送り 57.6 ： 札の送り 35.6 ＝ 1.618（黄金比）で、大小 2 つの拍が噛み合う
+   同日「SP で事業内容の行間が詰まりすぎ」: SP は札と内容の組（間 2 → 4）どうしの間を 10 → 20 に空け、組が一目で分かれるようにした。
+     項目名と値の間 4 → 8、行の間 28 → 32（PC と同じ）
+   同日「もう気持ち、項目ごとの縦の空きを開ける。チャンクをわかりやすく」: 行の間 32 → 40（PC・SP とも）。
+     事業内容の中の札どうしは PC 10・SP 20 のまま据え置き、行の間との差（PC 4 倍・SP 2 倍）で項目の塊が先に見えるようにした */
+.cmp__layout { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: 0 var(--cds-col-gap); align-items: start; }
+.cmp__head { margin-bottom: 0; margin-top: -27px; }   /* 2026-11-08「Company／会社概要を少し上に（参考 brue）」: 参考は見出しの文字の上端が表の 1 行目の項目名より約 20 上。実測で 7 下だったので 27 上げた */
+.cmp__dl { display: grid; gap: 40px; margin: 0; }
+.cmp__row { display: grid; grid-template-columns: 8em minmax(0, 1fr); gap: 6px var(--cds-g); align-items: baseline; margin: 0; }
+.cmp__k { font-size: 16px; font-weight: 400; line-height: 1.6; letter-spacing: 0.04em; color: var(--cds-text-secondary); }
+.cmp__v { margin: 0; font-size: 16px; font-weight: 400; line-height: 1.6; letter-spacing: 0.02em; color: var(--cds-text); word-break: auto-phrase; }
+.cmp__sub { margin-left: 0.9em; font-size: 13px; letter-spacing: 0.02em; color: var(--cds-text); white-space: nowrap; }
+.cmp__list { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.cmp__list li { display: grid; grid-template-columns: 8em minmax(0, 1fr); gap: 0 var(--cds-g); align-items: baseline; }
+.cmp__tag { font-family: var(--cds-font-en); font-size: 11px; font-weight: 500; line-height: 1.6; letter-spacing: 0.14em; text-transform: uppercase; color: var(--cds-text); white-space: nowrap; }
+.cmp__item { display: block; }
+@media (max-width: 960px) {
+  .cmp__layout { grid-template-columns: 1fr; }
+  .cmp__head { margin-bottom: 48px; margin-top: 0; }
+}
+@media (max-width: 767px) {
+  .cmp__dl { gap: 40px; }
+  .cmp__row { grid-template-columns: 1fr; gap: 8px; }
+  .cmp__k { font-size: 14px; }
+  .cmp__sub { display: block; margin: 2px 0 0; white-space: normal; }
+  .cmp__list { gap: 20px; }
+  .cmp__list li { grid-template-columns: 1fr; gap: 4px; }
+}

@@ -1,0 +1,149 @@
+/* members-editorial — メンバーの札（顔写真 4:5 ＋ 肩書き ＋ 名前 ＋ 欧文 ＋ 一文）と、その一覧ページの頭
+   ------------------------------------------------------------
+   ① これは何か: People & Careers の「人」を見せるパーツ。トップの #people に 3 枚、
+      members.html に全員。札の構造は articles-editorial の .art__card（サムネ → 分類 →
+      題 → 罫）を人に置き換えたもので、列の畳み方と罫の扱いを合わせている。
+   ② 値の出典: 余白・書体・動きはすべて --cds-*（library/styles/pci-design.css）。
+      このパーツ固有の数値は持たない。角丸 0 / 影なし / 枠線なし。
+      札を束ねる 1px の罫だけは rows-editorial と同じ例外（LEARNED-RULES §3「罫 0」の例外）。
+   ③ 参考サイトから当てた手（references/sites.md）:
+      - LayerX「1 画面に置く情報を 3 つまでに絞る」→ 札は 肩書き / 名前 / 一文 の 3 つだけ。
+        経歴の羅列はしない
+      - 共通項 §5「余白が極端に大きい」→ 段の間は --cds-blk の 2 倍（96）
+      - 共通項 §2「章見出しは小さく、細い横罫とセット」→ .mbr-sect__head
+      - 共通項 §1「FV の主役は特大の欧文」は**当てていない**。参考サイトは 70〜170px だが、
+        この系の最大は .ofr__tsr-title の 80px、サイトの FV が 72px。ここだけ 170px にすると
+        系が壊れる。系の上限 80px に合わせた（依頼側 2026-10-17 の抑制の指示とも整合）
+   ④ 写真: 未入稿のため .va（VISUAL ASSETS）のまま。src が入れば枠も動きもそのまま使える
+   ============================================================ */
+
+/* ---------- ページの頭（members.html） ----------
+   組み方: ラベルを上に通し、下段を 7fr / 5fr の 2 列にして 題 ↔ 導入文 を向かい合わせる。
+   7:5 は house が footer（.fed__grid）で使っている割り付けをそのまま借りたもの。
+   align-items:end で、導入文の最終行と題のベースラインが近い高さで終わる。
+   下の 1px の罫は 共通項 §2「章見出しは小さく、細い横罫とセット」。幅は .wrap > * の既定（1240）
+   なので、下に続く .mbr-sect__head の罫と左右がぴたりと揃う。
+   余白: 上 --cds-sec-y / 下 --cds-blk。続く章を .sec--follow にして 48 ＋ 48 ＝ 96 で繋ぐ
+   （#people → #members → #environment と同じ段間。依頼側 2026-11-06「余白設計は、全体での統一性を」）。
+   以前の calc(--cds-sec-y + 40px) と max-width:900 は系に無い値だったので廃止 */
+.mbr-hero { padding: var(--cds-sec-y) 0 var(--cds-blk); }
+/* 2026-11-08「リード文を Members の下で揃える」→「まだ下で揃っていない。リード文を少し下げて、Members と底辺でぴったり揃える」:
+   「下」は題の下に置くことではなく、2 列のまま導入文の最後の行の底辺を Members の底辺に合わせること。align-items を end から last baseline に。
+   end だと箱の下端どうしが揃い、題（line-height 1.05）と導入文（1.9）で文字の底が食い違っていた。last baseline は各要素の最後の行のベースラインどうしを揃える */
+.mbr-hero__in {
+  display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  gap: 28px var(--cds-col-gap); align-items: last baseline;
+  padding-bottom: var(--cds-blk);   /* 下の罫は 2026-11-08「このページのグレーの横長の罫線全てとる」で外した。余白はそのまま */
+}
+.mbr-hero__label { grid-column: 1 / -1; }
+.mbr-hero__title {
+  font-family: var(--cds-font-display, var(--cds-font-en)); font-weight: 300;
+  font-size: clamp(44px, 5.5vw, 80px); line-height: 1.05;
+  letter-spacing: var(--cds-track-head);      /* house の見出しと同じ字送り（直値をやめた） */
+  color: var(--cds-text); font-feature-settings: "palt"; word-break: auto-phrase;
+}
+.mbr-hero__lead { margin: 0; padding-bottom: 0; }   /* 以前の 0.4em の下げは end 揃えの補正だったので外す */
+
+/* ---------- 段（Leadership / Members） ---------- */
+.mbr-sect + .mbr-sect { margin-top: calc(var(--cds-blk) * 2); }
+.mbr-sect__head {
+  display: flex; align-items: baseline; gap: 20px;
+  padding-bottom: 16px; margin-bottom: var(--cds-blk);   /* 下の罫は 2026-11-08 に外した（同上）。余白はそのまま */
+}
+/* 番号と見出し（2026-11-08「数字のデザインが AI っぽい。他に合わせる。もう少し数字と英語の文字大きくする」）
+   番号は等幅（DM Mono・斜線の 0）をやめ、隣の .ed-label と同じ欧文・太さ・字送りに。色だけ一段下げて見出しと分ける。
+   大きさは番号・見出しとも 13 / 14 → 16px */
+.mbr-sect__n { flex: none; font-family: var(--cds-font-en); font-size: 16px; font-weight: 500; line-height: 1.4; letter-spacing: 0.14em; font-variant-numeric: tabular-nums; color: var(--cds-text-secondary); }
+.mbr-sect__head .ed-label { font-size: 16px; }
+
+/* ---------- Partner の 1 枚（2026-11-08「ブラウザの幅が広いとき、右が空きすぎる」）----------
+   1 人だけの段を 4 列の 1 枠に置くと、右の 3 枠が空く。札を横組み（写真は Leadership と同じ 1 列ぶんの幅、その右に肩書き・名前・一文）にして段の幅を使う。
+   文の幅は 40em まで。1100 以下は写真と文を 1:1、SP は縦に積む（ほかの札と同じ） */
+.mbr-grid.mbr-grid--partner { grid-template-columns: 1fr; }   /* .mbr-grid の定義より前に書くので、強さを 1 段上げて勝たせる（3 列・2 列の畳み方の規則にも勝つ） */
+.mbr-card.mbr-card--wide { grid-template-columns: minmax(0, 1fr) minmax(0, 3fr); grid-template-rows: auto auto 1fr; gap: 0 var(--cds-g); align-items: start; }
+.mbr-card--wide .mbr-card__fig { grid-column: 1; grid-row: 1 / span 3; margin-bottom: 0; }
+.mbr-card--wide > :not(.mbr-card__fig) { grid-column: 2; }
+.mbr-card--wide .mbr-card__bio { max-width: 40em; }
+@media (max-width: 1100px) { .mbr-card.mbr-card--wide { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+@media (max-width: 767px) { .mbr-card.mbr-card--wide { grid-template-columns: 1fr; grid-template-rows: auto; } .mbr-card--wide .mbr-card__fig { grid-column: auto; grid-row: auto; margin-bottom: 20px; } .mbr-card--wide > :not(.mbr-card__fig) { grid-column: auto; } }
+
+/* ---------- 札の並び ---------- */
+.mbr-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 64px var(--cds-g); }
+.mbr-grid--lead { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+/* 4 人の段（2026-11-08 共有のメンバーに差し替え: Leadership が 4 人になった。3 列だと 1 人が 2 段目に落ちるので、PC は 4 列に。1100 以下は .mbr-grid の畳み方（2 列 → 1 列）に戻る） */
+.mbr-grid--4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+
+.mbr-card { display: grid; grid-template-rows: auto auto auto 1fr; gap: 0; min-width: 0; color: var(--cds-text); }
+.mbr-card__fig { margin: 0 0 24px; }
+.mbr-card__role {
+  font-family: var(--cds-font-label); font-size: 13px; font-weight: 400; line-height: 1.4;
+  letter-spacing: 0.2em; text-indent: 0.2em; text-transform: uppercase;   /* 2026-11-24 いったん小文字まじりにしたが、同日「やはり大文字に」で元の大文字・字間に戻した。HTML の文面は Tech Lead などのまま */
+  color: var(--cds-text-secondary);
+}
+.mbr-card__name {
+  margin: 14px 0 0; font-family: var(--cds-font-display, var(--cds-font-en)); font-weight: 400;
+  font-size: clamp(20px, 1.6667vw, 24px); line-height: 1.4; letter-spacing: -0.01em;
+  color: var(--cds-text); font-feature-settings: "palt";
+}
+.mbr-card__en { margin: 6px 0 0; font-family: var(--cds-font-en); font-size: 13px; line-height: 1.5; letter-spacing: 0.08em; color: var(--cds-text-secondary); }
+.mbr-card__bio { margin: 18px 0 0; font-size: 15px; line-height: 1.9; letter-spacing: 0.01em; color: var(--cds-text-body); word-break: normal; line-break: strict; }   /* 2026-11-27「説明文の改行が変。改行は特に無しで」: 文節で折る auto-phrase をやめ、列の端で普通に折り返す（句読点は行頭に来ない strict） */
+/* 2026-11-27「タイトルがずれている人がいる」: 肩書きが 2 行になる人（VP OF BUSINESS DEVELOPMENT）がいると、その人だけ名前が下がっていた。
+   並びの札どうしで行（写真 / 肩書き / 名前 / 説明文＋リンク）を subgrid で共有し、同じ段の名前の高さを揃える。説明文とリンクは .mbr-card__body にまとめ、リンクは各自の説明文のすぐ下に来る
+   札どうしの縦の間（64 / 56 / 48px）は grid の row-gap だと札の中の行の間にも入ってしまうので、row-gap は 0 にして札の下の余白（--mbr-rg）で取る */
+.mbr-grid:not(.mbr-grid--partner) { --mbr-rg: 64px; row-gap: 0; margin-bottom: calc(-1 * var(--mbr-rg)); }
+.mbr-grid:not(.mbr-grid--partner) > .mbr-card { grid-row: span 4; grid-template-rows: subgrid; row-gap: 0; padding-bottom: var(--mbr-rg); }
+@media (max-width: 1100px) { .mbr-grid:not(.mbr-grid--partner) { --mbr-rg: 56px; } }
+@media (max-width: 767px) { .mbr-grid:not(.mbr-grid--partner) { --mbr-rg: 48px; } }
+.mbr-card__role { align-self: end; }
+.mbr-card__bio .l-ja { word-break: normal; }   /* サイト全体の .l-ja は keep-all（句読点でしか折れない）。説明文は細い列なので、句読点の後で早めに折れて改行が変に見えていた */
+
+/* ---------- トップの #members に置く 3 枚 ＋ 行き先 ---------- */
+/* 幅は .wrap > * の既定（1240 / 中央）のまま。#environment や #experiences の .vgr と同じ幅・
+   同じ左端になる。本文（.prs-col = 760）とは揃わないが、章の中で本文 760 / 図版 1240 は
+   house がもともと採っている形（.vgr__statement も 760）。
+   依頼側 2026-11-06「メンバーのところは本番に合わせたい」で 760 への統一は取り消した。
+   小ラベルは .vgr__head--sub をそのまま借りる（visuals-grid-editorial.css が index で読まれている）
+
+   【上の余白】このパーツは持たない。_editorial.css L41 の
+     「章の前後の余白を続きの小見出しブロックへ渡す（People → Environment → Join Us のように、
+       1 つの章を小さなブロックで続けるとき）」
+   がそのままこのケースなので、#people の中に抱えるのをやめて
+   <section class="sec sec--follow sec--lead" id="members"> として独立させた。
+   これで #people(--lead 48) → #members(--follow 48) = 96 となり、#environment・#join と同じ段間になる。
+   依頼側 2026-11-06「余白設計は、全体での統一性を持たせたい」。
+   以前の margin-top: calc(var(--cds-blk) + 8px)（56）は系に無い値だったので廃止 */
+.mbr-peek__more { display: flex; justify-content: flex-end; margin-top: var(--cds-blk); }
+
+/* ---------- レスポンシブ（base.css の畳み方に合わせる） ---------- */
+@media (max-width: 1100px) {
+  .mbr-grid, .mbr-grid--lead { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 56px var(--cds-g); }
+  /* 題と導入文を向かい合わせる幅が無くなるので 1 列に積む。罫はそのまま残す */
+  .mbr-hero__in { grid-template-columns: 1fr; align-items: start; gap: 24px; }
+  .mbr-hero__lead { padding-bottom: 0; max-width: 38em; }
+}
+@media (max-width: 767px) {
+  .mbr-hero { padding-bottom: var(--cds-blk); }
+  .mbr-hero__in { padding-bottom: 32px; gap: 20px; }
+  .mbr-grid, .mbr-grid--lead { grid-template-columns: 1fr; gap: 48px; }
+  .mbr-sect + .mbr-sect { margin-top: calc(var(--cds-blk) * 1.5); }
+  .mbr-card__fig { margin-bottom: 20px; }
+  .mbr-peek__more { justify-content: flex-start; }
+}
+
+/* ---------- 下層ページの終景（members.html）----------
+   TOP の終景は footer-glass.css が送りを 300svh（SP 260svh）まで伸ばしている。
+   出典のコメント: 依頼側 2026-10-26「スクロールしても少し停滞する感じに」PC 140 → 200svh / SP 110 → 160svh。
+   あれは TOP の山場だから取れる長さで、下層で同じだけ取ると歩かされる
+   （依頼側 2026-11-06「フッターはこんなに高さ取らなくていい」）。
+
+   送りだけを詰める。開く速さは変えない — visual-finale.css の換算式
+     「--pk（--p × 元の送り ÷ 新しい送り の逆数）で前と同じ距離のまま」
+   にそのまま従う（元の送り: PC 60svh / SP 40svh）。
+     PC  70svh → --pk = --p × 70/60 = 1.1667   （節の高さ 300svh → 170svh）
+     SP  60svh → --pk = --p × 60/40 = 1.5      （       260svh → 160svh）
+   --pk から枠（--q）・結びの語・色の滲みが全部導かれるので、ここだけ直せば 一式が揃う。
+   詳細度は #finale.fin--brief（id + class）で footer-glass.css の #finale より上。TOP は触らない */
+#finale.fin--brief .fin__travel { height: calc(100svh + 70svh); --pk: calc(var(--p, 0) * 1.1667); --q: clamp(0, calc(var(--pk) * 2), 1); }
+@media (max-width: 767px) {
+  #finale.fin--brief .fin__travel { height: calc(100svh + 60svh); --pk: calc(var(--p, 0) * 1.5); }
+}

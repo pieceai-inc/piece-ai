@@ -1,0 +1,152 @@
+/* ux-sequence-quiet — モノトーンの製品モック、2 つの画面が入れ替わる 16s ループ
+   面は VISUAL ASSETS と同じ炭（--cds-va-bg）。その中に 1px hairline・角丸 10 の窓（littleplains 実測: 角丸 12・1px 枠・淡い影）。
+   時間割（16s ＝ 100%。24s から 1.5 倍速に: 依頼側 2026-10-17「まだ動き始めと動きが遅い。キビキビ動くように」）: 画面 1「Workspace」0〜46%（手順 k は 1.5% ＋ k × 7% で灯る。画面に入った瞬間に始まる、44% でタブの選択が隣へ移る）、切り替え 46〜50%、
+   画面 2「Map」50〜96%（中央の箱 50〜54%、曲線 52〜60%、箱 54〜64%、強調 68〜78%）、切り替え 96〜100%。
+   抑揚: 灯る・線が引かれる・箱が現れるは速く（0.3〜0.5s ＝ 1.2〜2%）、画面の入れ替えと霞は遅く（0.9s / 23s）。カーソルは漂い（遅）と移動（速、0.36s）を混ぜる。
+   色は文字トークンの透明度だけ。寸法は面の幅基準（cqw）。
+   窓・箱・ピルの地は --cds-uxs-win（無ければ面より 4% 明るい色）。白地のブランドは #fff にして「白い窓」にする（依頼側 2026-10-17）。
+   注意: .uxs 自身の padding に cqw を書くと、コンテナ自身の cq 単位は祖先（無ければビューポート）基準になり、子の cqw がその分だけ縮む（実測 2026-10-17: 564px の面で 1cqw ＝ 3.96px になった）。.uxs の余白は % で書く。
+   出典: Master Prompt §13、littleplains.com の製品イラスト 2 種（実測 2026-10-17）、Wireframe .scene */
+.uxs { --mix: var(--cds-uxs-mix, var(--cds-text));   /* 混ぜる色。黒地のブランドは純白にして黄色みを出さない（依頼側 2026-10-17「画面の中のグレー、まだ黄色っぽい」） */ --uxs-win: var(--cds-uxs-win, color-mix(in srgb, var(--mix) 4%, var(--cds-va-bg, var(--cds-bg-soft)))); position: relative; container-type: inline-size; width: 100%; aspect-ratio: var(--uxs-ratio, 4 / 3); background: var(--cds-va-bg, var(--cds-bg-soft)); overflow: hidden; display: flex; padding: 6% 7%; color: var(--cds-text); }
+.uxs-solo { max-width: 760px; }
+/* 画面に入るまで全部の animation を止め、入った瞬間（runtime の .is-inview、しきい値 98%）に 0 から始める。読み込み時から回しておくと、見えたときに途中の静かな場面に当たって「遅い」と感じる（依頼側 2026-10-17） */
+.is-js .uxs:not(.is-inview), .is-js .uxs:not(.is-inview) * { animation-play-state: paused !important; }
+.is-static .uxs, .is-static .uxs * { animation-play-state: running; }
+.uxs__cap { position: absolute; left: 10%; top: 8%; font-family: var(--cds-font-label, var(--cds-font-en)); font-size: 11px; letter-spacing: 0.28em; text-transform: uppercase; color: var(--cds-text-secondary); }
+.uxs__sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* 窓: 角丸 10、1px の枠、地より一段明るい面、淡い影（モノトーン） */
+.uxs__win { flex: 1; min-width: 0; min-height: 0; display: grid; grid-template-rows: auto minmax(0, 1fr); border: 1px solid color-mix(in srgb, var(--mix) 14%, transparent); border-radius: 10px; background: var(--uxs-win); box-shadow: 0 3cqw 8cqw -4cqw color-mix(in srgb, #000 22%, transparent); overflow: hidden; font-family: var(--cds-font-en); }
+.uxs__bar { display: flex; align-items: center; justify-content: space-between; padding: 2cqw 3cqw; border-bottom: 1px solid color-mix(in srgb, var(--mix) 10%, transparent); font-size: clamp(9px, 1.9cqw, 12px); letter-spacing: 0.02em; color: var(--cds-text-secondary); }
+.uxs__crumb i { font-style: normal; margin: 0 0.6cqw; opacity: 0.5; }
+.uxs__crumb b { font-weight: 500; color: var(--cds-text); }
+.uxs__avs { display: flex; }
+.uxs__avs i { width: 2.8cqw; height: 2.8cqw; border-radius: 50%; margin-left: -0.8cqw; background: color-mix(in srgb, var(--mix) 28%, transparent); border: 1px solid var(--cds-va-bg, var(--cds-bg-soft)); }
+.uxs__avs i:nth-child(2) { background: color-mix(in srgb, var(--mix) 20%, transparent); } .uxs__avs i:nth-child(3) { background: color-mix(in srgb, var(--mix) 44%, transparent); } .uxs__avs i:nth-child(4) { background: color-mix(in srgb, var(--mix) 14%, transparent); }
+
+/* 2 つの画面を同じ場所に重ね、opacity ＋ 1.02 → 1 で 0.9s かけて入れ替える */
+.uxs__body { position: relative; min-height: 0; }
+.uxs__view { position: absolute; inset: 0; opacity: 0; transform: scale(1.02); }
+.uxs__view--1 { display: grid; grid-template-columns: 30% minmax(0, 1fr); animation: uxsScene1 16s var(--cds-ease) infinite both; }
+.uxs__view--2 { animation: uxsScene2 16s var(--cds-ease) infinite both; }
+@keyframes uxsScene1 { 0%, 46% { opacity: 1; transform: none; } 50%, 96% { opacity: 0; transform: scale(1.02); } 100% { opacity: 1; transform: none; } }
+@keyframes uxsScene2 { 0%, 46% { opacity: 0; transform: scale(1.02); } 50%, 96% { opacity: 1; transform: none; } 100% { opacity: 0; transform: scale(1.02); } }
+
+/* 画面 1: 左の一覧（小さな大文字のグループ名 ＋ 行。強調行は 1px の枠） */
+.uxs__side { padding: 2.4cqw 2.4cqw; border-right: 1px solid color-mix(in srgb, var(--mix) 10%, transparent); font-size: clamp(9px, 1.8cqw, 12px); letter-spacing: 0.02em; color: var(--cds-text-body); overflow: hidden; }
+.uxs__sl { margin: 1.8cqw 0.9cqw 0.8cqw; font-family: var(--cds-font-label, var(--cds-font-en)); font-size: clamp(7px, 1.35cqw, 10px); letter-spacing: 0.22em; text-transform: uppercase; color: var(--cds-text-secondary); opacity: 0.85; }
+.uxs__sl:first-child { margin-top: 0.4cqw; }
+.uxs__side li { padding: 0.75cqw 0.9cqw; border: 1px solid transparent; border-radius: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.uxs__side li.is-hi { border-color: color-mix(in srgb, var(--mix) 42%, transparent); color: var(--cds-text); }
+.uxs__side li.is-hi2 { border-color: color-mix(in srgb, var(--mix) 20%, transparent); }
+/* タブ ＋ 右の Preview / Code。タブの選択は 44% で 1 つ目 → 2 つ目へ（次の画面の予告） */
+.uxs__main { display: grid; grid-template-rows: auto minmax(0, 1fr); min-width: 0; }
+.uxs__tabs { display: flex; align-items: center; gap: 1.2cqw; padding: 1.6cqw 2.4cqw; border-bottom: 1px solid color-mix(in srgb, var(--mix) 10%, transparent); font-size: clamp(9px, 1.8cqw, 12px); letter-spacing: 0.02em; color: var(--cds-text-secondary); }
+.uxs__tab { padding: 0.7cqw 1.5cqw; border-radius: 999px; white-space: nowrap; }
+.uxs__tab--1 { animation: uxsTab1 16s var(--cds-ease) infinite; }
+.uxs__tab--2 { animation: uxsTab2 16s var(--cds-ease) infinite; }
+@keyframes uxsTab1 { 0%, 43% { background: color-mix(in srgb, var(--mix) 10%, transparent); color: var(--cds-text); } 44.5%, 99% { background: transparent; color: var(--cds-text-secondary); } 100% { background: color-mix(in srgb, var(--mix) 10%, transparent); color: var(--cds-text); } }
+@keyframes uxsTab2 { 0%, 43% { background: transparent; color: var(--cds-text-secondary); } 44.5%, 99% { background: color-mix(in srgb, var(--mix) 10%, transparent); color: var(--cds-text); } 100% { background: transparent; color: var(--cds-text-secondary); } }
+.uxs__seg { margin-left: auto; display: inline-flex; border: 1px solid color-mix(in srgb, var(--mix) 14%, transparent); border-radius: 4px; overflow: hidden; font-size: clamp(8px, 1.5cqw, 10px); }
+.uxs__seg i { font-style: normal; padding: 0.5cqw 1.3cqw; }
+.uxs__seg i.is-on { background: color-mix(in srgb, var(--mix) 10%, transparent); color: var(--cds-text); }
+/* 舞台: 角丸のカードに霞 ＋ ピル ＋ 手順 */
+.uxs__stage { position: relative; margin: 2.2cqw; border-radius: 6px; background: color-mix(in srgb, var(--mix) 3%, transparent); border: 1px solid color-mix(in srgb, var(--mix) 7%, transparent); overflow: hidden; display: grid; align-content: center; justify-items: start; gap: clamp(10px, 2.6cqw, 22px); padding: 3cqw 4cqw; }
+.uxs__cloud { position: absolute; inset: 6% 10% 8% 16%; pointer-events: none; background: radial-gradient(closest-side at 38% 42%, color-mix(in srgb, var(--mix) 14%, transparent), transparent 72%), radial-gradient(closest-side at 68% 62%, color-mix(in srgb, var(--mix) 9%, transparent), transparent 70%); filter: blur(10px); animation: uxsCloud 15s var(--cds-ease) infinite alternate; }
+@keyframes uxsCloud { from { transform: translate(0, 0) scale(1); } to { transform: translate(3%, -2%) scale(1.06); } }
+.uxs__pill { position: relative; justify-self: center; padding: 0.7cqw 1.8cqw; border: 1px solid color-mix(in srgb, var(--mix) 22%, transparent); border-radius: 999px; font-family: var(--cds-font-label, var(--cds-font-en)); font-size: clamp(7px, 1.4cqw, 10px); letter-spacing: 0.22em; text-transform: uppercase; color: var(--cds-text-secondary); background: var(--uxs-win); }
+.uxs__beats { position: relative; width: 100%; display: grid; gap: clamp(10px, 2.6cqw, 22px); }
+.uxs__beat { display: grid; grid-template-columns: minmax(0, 13em) minmax(0, 1fr); gap: 0 clamp(12px, 3cqw, 32px); align-items: center; opacity: 0.18; animation: uxsOn 16s var(--cds-ease) calc(var(--k, 0) * 1s) infinite both; }
+.uxs__lbl { font-family: var(--cds-font-en); font-size: clamp(10px, 2.1cqw, 14px); line-height: 1.5; letter-spacing: 0.02em; color: var(--cds-text); }
+.uxs__g { position: relative; display: block; height: 12px; }
+.uxs__g i { position: absolute; display: block; background: var(--cds-text); }
+.uxs__ask i { left: 0; top: 5.5px; width: 0; height: 1px; animation: uxsAsk 16s var(--cds-ease) calc(var(--k, 0) * 1s) infinite both; }
+.uxs__choose i { top: 1px; width: 22%; height: 10px; opacity: 0.18; border-radius: 2px; }
+.uxs__choose i:nth-child(1) { left: 0; } .uxs__choose i:nth-child(2) { left: 28%; animation: uxsPick 16s var(--cds-ease) calc(var(--k, 0) * 1s) infinite both; } .uxs__choose i:nth-child(3) { left: 56%; }
+.uxs__under::before, .uxs__run::before { content: ""; position: absolute; left: 0; right: 0; top: 5.5px; height: 1px; background: var(--cds-text); opacity: 0.14; }
+.uxs__under i { left: 0; top: 5.5px; width: 0; height: 1px; animation: uxsFill 16s var(--cds-ease) calc(var(--k, 0) * 1s) infinite both; }
+.uxs__run i { left: 0; top: 3px; width: 6px; height: 6px; border-radius: 50%; animation: uxsRunLeft 16s var(--cds-ease) calc(var(--k, 0) * 1s) infinite both; }
+.uxs__done i { left: 0; right: 0; top: 5.5px; height: 1px; transform-origin: left center; transform: scaleX(0); animation: uxsDone 16s var(--cds-ease) calc(var(--k, 0) * 1s) infinite both; }
+/* 速い: 灯るのは 1.5%（0.36s）。遅い: 済んだあとは 0.5 のまま 40% 近く保つ */
+@keyframes uxsOn      { 0%, 1.5% { opacity: 0.18; } 3%, 8% { opacity: 1; } 10%, 44% { opacity: 0.5; } 48%, 100% { opacity: 0.18; } }
+@keyframes uxsAsk     { 0%, 1.5% { width: 0; } 4%, 44% { width: 42%; } 48%, 100% { width: 0; } }
+@keyframes uxsPick    { 0%, 2.5% { opacity: 0.18; } 3.7%, 44% { opacity: 1; } 48%, 100% { opacity: 0.18; } }
+@keyframes uxsFill    { 0%, 1.5% { width: 0; } 6%, 44% { width: 100%; } 48%, 100% { width: 0; } }
+@keyframes uxsRunLeft { 0%, 1.5% { left: 0; opacity: 1; } 6%, 44% { left: calc(100% - 6px); opacity: 1; } 46%, 100% { opacity: 0; } }
+@keyframes uxsDone    { 0%, 1.5% { transform: scaleX(0); } 4%, 44% { transform: scaleX(1); } 48%, 100% { transform: scaleX(0); } }
+
+/* 画面 2: 相関図（1 枚のカード）。左の箱 left 4% / 幅 25%、中央 幅 20%、右の箱 left 71%。曲線は箱の右端から中央の左中央へ水平に収束し、右へ扇に開く */
+/* 曲線は常に実線（dasharray で描くと、preserveAspectRatio=none ＋ non-scaling-stroke では途切れて見えた。依頼側 2026-10-17）。SVG 全体を中央から左右へ 0.8s で開く（clip-path inset） */
+.uxs__wires { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; clip-path: inset(0 50% 0 50%); animation: uxsWire 16s cubic-bezier(0.66, 0, 0.34, 1) infinite both; }
+.uxs__wires path { fill: none; stroke: var(--cds-text); stroke-opacity: 0.45; stroke-width: 1; vector-effect: non-scaling-stroke; stroke-linecap: round; }
+@keyframes uxsWire { 0%, 52% { clip-path: inset(0 50% 0 50%); } 55.4%, 94% { clip-path: inset(0 0 0 0); } 96%, 100% { clip-path: inset(0 50% 0 50%); } }
+.uxs__node { position: absolute; transform: translateY(-50%); width: 25%; box-sizing: border-box; padding: 0.8cqw 1.2cqw; border: 1px solid color-mix(in srgb, var(--mix) 26%, transparent); border-radius: 4px; background: var(--uxs-win); font-size: clamp(9px, 1.7cqw, 12px); line-height: 1.4; letter-spacing: 0; color: var(--cds-text-body); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; opacity: 0; animation: uxsNode 16s var(--cds-ease) calc(var(--i, 0) * 0.16s) infinite both; }
+.uxs__node--l { left: 4%; }
+.uxs__node--r { left: 71%; }
+/* 中央: フォルダ形（左上に小さなタブ）。他より一段濃い枠、2 行の名前を中央に */
+.uxs__node--c { left: 40%; top: 50%; width: 20%; min-height: 24%; display: grid; place-items: center; text-align: center; padding: 1.6cqw 1.8cqw; border-color: color-mix(in srgb, var(--mix) 60%, transparent); border-top-left-radius: 0; font-size: clamp(10px, 2.1cqw, 14px); line-height: 1.35; color: var(--cds-text); white-space: normal; overflow: visible; animation: uxsCenter 16s var(--cds-ease) infinite both; }
+.uxs__node--c::before { content: ""; position: absolute; left: -1px; bottom: 100%; width: 34%; height: 2.2cqw; border: 1px solid color-mix(in srgb, var(--mix) 60%, transparent); border-bottom: 0; border-radius: 4px 4px 0 0; background: inherit; }
+.uxs__node--c > span { display: block; word-break: auto-phrase; }
+/* 速い: 箱は 1.2%（0.3s）で現れる。中央は 50% から 0.9s でゆっくり。68% から左 2 つ目と右 1 つ目の枠が濃くなる（強調） */
+@keyframes uxsNode { 0%, 54% { opacity: 0; transform: translateY(-50%) scale(0.96); } 55.2%, 94% { opacity: 1; transform: translateY(-50%) scale(1); } 96%, 100% { opacity: 0; transform: translateY(-50%) scale(0.96); } }
+@keyframes uxsCenter { 0%, 50% { opacity: 0; transform: translateY(-50%) scale(0.98); } 53.8%, 94% { opacity: 1; transform: translateY(-50%) scale(1); } 96%, 100% { opacity: 0; transform: translateY(-50%) scale(0.98); } }
+.uxs__node--l:nth-of-type(2), .uxs__node--r:nth-of-type(1) { animation-name: uxsNodeHi; }
+@keyframes uxsNodeHi { 0%, 54% { opacity: 0; transform: translateY(-50%) scale(0.96); border-color: color-mix(in srgb, var(--mix) 26%, transparent); } 55.2%, 67% { opacity: 1; transform: translateY(-50%); border-color: color-mix(in srgb, var(--mix) 26%, transparent); } 69%, 94% { opacity: 1; transform: translateY(-50%); border-color: var(--cds-text); color: var(--cds-text); } 96%, 100% { opacity: 0; transform: translateY(-50%) scale(0.96); } }
+
+/* 名前付きのカーソル: 漂い（遅）と、画面 2 で箱へ飛ぶ移動（速、1.5%＝0.36s）を混ぜる。cqw で位置を書く */
+.uxs__cur { position: absolute; left: 0; top: 0; display: inline-flex; align-items: flex-start; gap: 0.4cqw; pointer-events: none; color: var(--cds-text); will-change: transform; }
+.uxs__cur svg { flex: none; width: clamp(10px, 2cqw, 14px); height: auto; }
+.uxs__cur b { margin-top: 1.4cqw; padding: 0.6cqw 1.5cqw; border-radius: 999px; background: var(--mix); color: var(--cds-va-bg, var(--cds-bg-soft)); font-family: var(--cds-font-en); font-size: clamp(8px, 1.6cqw, 11px); font-weight: 500; letter-spacing: 0.04em; line-height: 1.6; white-space: nowrap; }
+.uxs__cur--2 b { background: color-mix(in srgb, var(--mix) 70%, transparent); }
+.uxs__cur--3 b { background: transparent; color: var(--mix); border: 1px solid color-mix(in srgb, var(--mix) 50%, transparent); }
+.uxs__cur--1 { animation: uxsCur1 16s cubic-bezier(0.45, 0, 0.2, 1) infinite; }
+.uxs__cur--2 { animation: uxsCur2 16s cubic-bezier(0.45, 0, 0.2, 1) infinite; }
+.uxs__cur--3 { animation: uxsCur3 16s cubic-bezier(0.45, 0, 0.2, 1) infinite; }
+/* 位置は .uxs の cqw（内容幅の 1%）。実測（2026-10-17、PC 564px）: バー y 7〜15、タブ y 15〜23、一覧 x 8〜38、舞台 x 40〜106 / y 25〜78、ピル x 67〜79 / y 35〜39、手順 y 42〜68（文 x 45〜70、図 x 80〜102）。
+   画面 2: 左の箱 x 12〜37、中央 x 48〜68 / y 40〜55、右の箱 x 79〜104、箱の中心 y 23 / 32.5 / 42.5 / 52.5 / 62 / 72。カーソルは文字・箱に重ねない（JS で交差 0 を確認） */
+/* AI: 画面 1 はピルの右で漂い、画面 2 では中央の箱の上へ速く寄る */
+@keyframes uxsCur1 { 0% { transform: translate(81cqw, 35cqw); } 20% { transform: translate(83cqw, 37cqw); } 44% { transform: translate(80cqw, 34cqw); } 56.5% { transform: translate(80cqw, 34cqw); } 58% { transform: translate(56cqw, 32cqw); } 75% { transform: translate(57cqw, 33cqw); } 95% { transform: translate(57cqw, 33cqw); } 100% { transform: translate(81cqw, 35cqw); } }
+/* You: 画面 1 は一覧の強調行の右端で漂い、画面 2 の 70% で左 2 つ目の箱へ飛び（0.36s）、80% で右 1 つ目の箱の上へ飛ぶ */
+@keyframes uxsCur2 { 0% { transform: translate(36cqw, 24cqw); } 30% { transform: translate(37cqw, 25cqw); } 46% { transform: translate(36cqw, 24cqw); } 68.5% { transform: translate(36cqw, 24cqw); } 70% { transform: translate(36cqw, 27cqw); } 78.5% { transform: translate(37cqw, 28cqw); } 80% { transform: translate(98cqw, 14cqw); } 95% { transform: translate(99cqw, 15cqw); } 100% { transform: translate(36cqw, 24cqw); } }
+/* Agent: 画面 1 は舞台の右下（最後の手順の下）、画面 2 では中央の箱の下へ移って留まる */
+@keyframes uxsCur3 { 0% { transform: translate(88cqw, 70cqw); } 35% { transform: translate(90cqw, 72cqw); } 46% { transform: translate(88cqw, 70cqw); } 59.5% { transform: translate(88cqw, 70cqw); } 61% { transform: translate(50cqw, 58cqw); } 94% { transform: translate(51cqw, 59cqw); } 100% { transform: translate(88cqw, 70cqw); } }
+/* SP（内容幅 360 以下。一覧が無い）: 実測 375px: タブ y 17〜28、舞台 x 11〜106 / y 30〜88、ピル x 49〜67 / y 34〜40、手順 y 44〜85。画面 2 の箱は PC と同じ割合 */
+@keyframes uxsCur1s { 0% { transform: translate(69cqw, 33cqw); } 20% { transform: translate(71cqw, 35cqw); } 44% { transform: translate(68cqw, 32cqw); } 56.5% { transform: translate(68cqw, 32cqw); } 58% { transform: translate(56cqw, 32cqw); } 75% { transform: translate(57cqw, 33cqw); } 95% { transform: translate(57cqw, 33cqw); } 100% { transform: translate(69cqw, 33cqw); } }
+@keyframes uxsCur2s { 0% { transform: translate(74cqw, 18cqw); } 30% { transform: translate(75cqw, 19cqw); } 46% { transform: translate(74cqw, 18cqw); } 68.5% { transform: translate(74cqw, 18cqw); } 70% { transform: translate(36cqw, 29cqw); } 78.5% { transform: translate(37cqw, 30cqw); } 80% { transform: translate(76cqw, 11cqw); } 95% { transform: translate(77cqw, 12cqw); } 100% { transform: translate(74cqw, 18cqw); } }
+@keyframes uxsCur3s { 0% { transform: translate(14cqw, 31cqw); } 35% { transform: translate(16cqw, 33cqw); } 46% { transform: translate(14cqw, 31cqw); } 59.5% { transform: translate(14cqw, 31cqw); } 61% { transform: translate(50cqw, 58cqw); } 94% { transform: translate(51cqw, 59cqw); } 100% { transform: translate(14cqw, 31cqw); } }
+
+@container (max-width: 360px) {
+  .uxs { padding: 5% 5%; }
+  .uxs__view--1 { grid-template-columns: 1fr; }
+  .uxs__side { display: none; }
+  .uxs__seg { display: none; }
+  .uxs__beat { grid-template-columns: minmax(0, 10em) minmax(0, 1fr); }
+  .uxs__node { font-size: 9px; padding: 0.8cqw 1.2cqw; white-space: normal; line-height: 1.3; text-overflow: clip; }
+  .uxs__node--c { font-size: 10px; }
+  .uxs__cur--1 { animation-name: uxsCur1s; } .uxs__cur--2 { animation-name: uxsCur2s; } .uxs__cur--3 { animation-name: uxsCur3s; }
+}
+
+/* reduced-motion / 静的化: 画面 1 の最終状態（全手順が見える）、カーソルと霞は止まる、画面 2 は出さない */
+@media (prefers-reduced-motion: reduce) {
+  .uxs__beat, .uxs__ask i, .uxs__choose i:nth-child(2), .uxs__under i, .uxs__run i, .uxs__done i, .uxs__cur, .uxs__cloud, .uxs__view, .uxs__tab, .uxs__wires, .uxs__node { animation: none; }
+  .uxs__beat { opacity: 1; } .uxs__ask i { width: 42%; } .uxs__choose i:nth-child(2) { opacity: 1; } .uxs__under i { width: 100%; } .uxs__run i { left: calc(100% - 6px); } .uxs__done i { transform: none; }
+  .uxs__view--1 { opacity: 1; transform: none; } .uxs__view--2 { opacity: 0; }
+  .uxs__tab--1 { background: color-mix(in srgb, var(--mix) 10%, transparent); color: var(--cds-text); }
+  .uxs__cur--1 { transform: translate(81cqw, 35cqw); } .uxs__cur--2 { transform: translate(36cqw, 24cqw); } .uxs__cur--3 { transform: translate(88cqw, 70cqw); }
+}
+.is-static .uxs__beat, .is-static .uxs__ask i, .is-static .uxs__choose i:nth-child(2), .is-static .uxs__under i, .is-static .uxs__run i, .is-static .uxs__done i, .is-static .uxs__cur, .is-static .uxs__cloud, .is-static .uxs__view, .is-static .uxs__tab, .is-static .uxs__wires, .is-static .uxs__node { animation: none; }
+.is-static .uxs__beat { opacity: 1; } .is-static .uxs__ask i { width: 42%; } .is-static .uxs__choose i:nth-child(2) { opacity: 1; } .is-static .uxs__under i { width: 100%; } .is-static .uxs__run i { left: calc(100% - 6px); } .is-static .uxs__done i { transform: none; }
+.is-static .uxs__view--1 { opacity: 1; transform: none; } .is-static .uxs__view--2 { opacity: 0; }
+.is-static .uxs__tab--1 { background: color-mix(in srgb, var(--mix) 10%, transparent); color: var(--cds-text); }
+.is-static .uxs__cur--1 { transform: translate(81cqw, 35cqw); } .is-static .uxs__cur--2 { transform: translate(36cqw, 24cqw); } .is-static .uxs__cur--3 { transform: translate(88cqw, 70cqw); }
+/* 画面 2 を静止させて確かめたいとき（検証用）: html[data-uxs="2"]（Browser pane の JS で document.documentElement.dataset.uxs = "2"） */
+html[data-uxs="2"] .uxs__view, html[data-uxs="2"] .uxs__wires, html[data-uxs="2"] .uxs__node, html[data-uxs="2"] .uxs__cur, html[data-uxs="2"] .uxs__tab { animation: none; }
+html[data-uxs="2"] .uxs__view--1 { opacity: 0; } html[data-uxs="2"] .uxs__view--2 { opacity: 1; transform: none; }
+html[data-uxs="2"] .uxs__wires { clip-path: inset(0); } html[data-uxs="2"] .uxs__node { opacity: 1; transform: translateY(-50%); }
+html[data-uxs="2"] .uxs__node--l:nth-of-type(2), html[data-uxs="2"] .uxs__node--r:nth-of-type(1) { border-color: var(--cds-text); color: var(--cds-text); }
+html[data-uxs="2"] .uxs__cur--1 { transform: translate(56cqw, 32cqw); } html[data-uxs="2"] .uxs__cur--2 { transform: translate(98cqw, 14cqw); } html[data-uxs="2"] .uxs__cur--3 { transform: translate(50cqw, 58cqw); }
+/* SP の静止位置（グローバルの .is-static / data-uxs と同じ詳細度なので、必ず最後に置く） */
+@container (max-width: 360px) {
+  .is-static .uxs__cur--1 { transform: translate(69cqw, 33cqw); } .is-static .uxs__cur--2 { transform: translate(74cqw, 18cqw); } .is-static .uxs__cur--3 { transform: translate(14cqw, 31cqw); }
+  html[data-uxs="2"] .uxs__cur--1 { transform: translate(56cqw, 32cqw); } html[data-uxs="2"] .uxs__cur--2 { transform: translate(76cqw, 11cqw); } html[data-uxs="2"] .uxs__cur--3 { transform: translate(50cqw, 58cqw); }
+}

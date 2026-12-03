@@ -1,0 +1,12 @@
+/* finale-sky — 終景の写真（動画）の空を明るく（デザイン案だけ。project.json の css）。
+   依頼側 2026-10-26「この写真の空が少しグレーがかっていて暗いので、その部分を軽くして白に近づける。完全にはしない」→ 同日「空のグレーを消して、明るい白い空に。自然に」:
+   2 層。下: 白を soft-light で（中間の明るさほど持ち上がる曲線。灰 0.78 → 0.88）。上: 白を screen で 60%（さらに持ち上げる。階調は残り、白飛びしない）。
+   どちらも上ほど強く、画面の 55% から薄れて 74% より下（木々）には効かない。文字（.fin__copy）はこの上に別に載る */
+.fin__video .va__in::after, .fin__video .va__in::before { content: ""; position: absolute; inset: 0; z-index: 2; pointer-events: none; background: #fff;   /* z 2: 色の滲み（.fin__tint、あとに並ぶ兄弟）の上に。下にあると滲みが上から灰に戻していた（実測 209〜213 で頭打ち） */
+  -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 40%, rgba(0, 0, 0, 0.5) 56%, transparent 72%); mask-image: linear-gradient(180deg, #000 0%, #000 40%, rgba(0, 0, 0, 0.5) 56%, transparent 72%); }
+.fin__video .va__in::after { mix-blend-mode: soft-light; opacity: 1; }
+.fin__video .va__in::before { mix-blend-mode: normal; opacity: 0.25; }   /* 灰を足していた乗算の層を除いたあとは 25% で足りる（70% では真っ白で平らになった）   /* 同日 5 回目「空、まだこの辺グレーっぽい」: 50% → 70%   /* 同日 4 回目「上の空の部分は霧を減らして、もっと空白く」: screen / soft-light では動画の霧の灰（211）を越えられなかった → 白をそのまま 50% 重ねる（空 211 → 約 233、木々は 74% より下なので変わらない） */
+/* 同日 3 回目「空、グレー、自然に消す。白に近づける」: 元の動画の空は 224 あるのに、青と緑の色の滲み（.fin__tint、color 39% ＋ soft-light 61%）が空を 211 まで落としていた。
+   滲みは木々（下 40% より下）にだけ残し、空（上 50% まで）からは抜く。白の層はその上で効く */
+.fin__video .fin__tint { -webkit-mask-image: linear-gradient(180deg, transparent 0%, transparent 50%, rgba(0, 0, 0, 0.5) 60%, #000 70%); mask-image: linear-gradient(180deg, transparent 0%, transparent 50%, rgba(0, 0, 0, 0.5) 60%, #000 70%); }
+.fin__video .fin__tint--deep { -webkit-mask-image: linear-gradient(190deg, transparent 50%, #000 75%); mask-image: linear-gradient(190deg, transparent 50%, #000 75%); }

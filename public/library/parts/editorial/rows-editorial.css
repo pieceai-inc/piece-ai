@@ -1,0 +1,74 @@
+/* rows-editorial — 行（日付・分類・題・補足・行き先）
+   出典: Cuolega C案 .b-news-row（日付 85 ＋ gap 60、罫 1px rgba(13,13,14,.12)、行の上下 28、右端に 13.33×11.67 の矢印が 2 枚入れ替わる。measured は INDEX §3）、
+         thesomeonestale .lineup-rows（見出し ＋ 補助行 ＋ 右の下線リンク）、Wireframe #news .list / .join-list（1px の罫、padding 22〜28）。
+   2026-10-17 依頼側「レイアウトがバランス悪い」: 罫なし・右端の 13px では左の題と右の行き先が結びつかなかった。
+   参考どおり 1px の罫で行を束ね、日付の列を固定し、行き先を 14px ＋ 24px の丸の矢印にして右端に揃える（LEARNED-RULES §3「罫 0」の例外: 表組みと同じ、行の列の罫） */
+.rows__head.ed-head { margin-bottom: calc(var(--cds-blk) - 8px); }
+.rows { display: grid; border-top: 1px solid var(--cds-rule); }
+.rows__item { border-bottom: 1px solid var(--cds-rule); }
+.rows__a { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 48px; align-items: center; padding: 32px 0; color: var(--cds-text); }
+/* ニュース: 日付 ＋ 分類の列 220（Cuolega: 日付 85 ＋ gap 60 → 分類を含めて 220）、題、右端の矢印 */
+.rows--news .rows__a { grid-template-columns: 220px minmax(0, 1fr) auto; padding: 28px 0; }
+.rows__meta { display: flex; align-items: center; gap: 28px;   /* 分類は 2 段の日付の天地中央に（依頼側 2026-10-17） */ font-size: 13px; line-height: 1.6; letter-spacing: 0.08em; color: var(--cds-text-secondary); }
+.rows__date { font-family: var(--cds-font-en); font-variant-numeric: tabular-nums; color: var(--cds-text); }
+/* 日付の 2 段（出典: Cuolega .b-news-row 年 14 / ls 0.05em / 補助色 → 8px 下に月日 20 / ls 0.1em） */
+.rows__date--stacked { display: grid; gap: 4px; line-height: 1; }
+.rows__y { font-size: 12px; letter-spacing: 0.08em; color: var(--cds-text-secondary); }
+.rows__md { font-size: 20px; font-weight: 300; letter-spacing: 0.06em; color: var(--cds-text); }
+.rows__tag { padding-top: 0; }
+.rows__main { display: grid; gap: 6px; min-width: 0; transition: transform 0.9s var(--cds-ease); }
+.rows__title { display: inline; width: fit-content; max-width: 100%; font-size: 18px; line-height: 1.8; letter-spacing: 0.02em; color: var(--cds-text); padding-bottom: 2px; background-image: linear-gradient(currentColor, currentColor); background-repeat: no-repeat; background-size: 0 1px; background-position: 0 100%; transition: background-size 0.4s var(--cds-ease); }
+.rows--lg .rows__title { font-family: var(--cds-font-display, var(--cds-font-en)); font-weight: 300; font-size: clamp(20px, 1.6667vw, 24px); line-height: 1.4; letter-spacing: -0.01em; }
+.rows__sub { font-size: 14px; line-height: 1.8; letter-spacing: 0.02em; color: var(--cds-text-secondary); }
+/* 行き先: 14px / 0.1em ＋ 24px の丸の矢印（base.css .link の 1 形を大きく）。押せない行も同じ強さで置く（灰色にしない） */
+.rows__act { display: inline-flex; align-items: center; gap: 14px; justify-self: end; font-family: var(--cds-font-en); font-size: 14px; font-weight: 500; line-height: 1; letter-spacing: 0.1em; white-space: nowrap; color: var(--cds-text); transition: color 0.5s var(--cds-ease); }
+.rows__act--invite { justify-self: end; }
+.rows__a[aria-disabled] { cursor: default; }
+/* hover（押せる行だけ）: 題の下線が左から 0.4s、本体が 6px 右へ（入り 0.45s / 戻り 0.7s）、矢印の入れ替え、丸と文字が光の色に */
+@media (hover: hover) {
+  a.rows__a:hover .rows__main { transform: translateX(6px); transition-duration: 0.6s; }
+  a.rows__a:hover .rows__title { background-size: 100% 1px; }
+  a.rows__a:hover .rows__act { color: var(--cds-accent); }
+  a.rows__a:hover .alink__a svg { transform: translateX(20px); opacity: 0; transition-duration: 0.6s, 0.6s; }
+  a.rows__a:hover .alink__a svg + svg { transform: translateX(0); opacity: 1; transition-duration: 0.6s, 0.6s; }
+}
+/* 招待の行（Contact の Waitlist）はバナー: 行全体がリンク。左に表示語の題 ＋ 小さな一行 ＋ 招待の面、右に VISUAL ASSETS（21:9）。
+   灰の面だけ（枠・影・角丸なし）。直前の行との間の罫も出さない。hover で写真が 1.03 にゆっくり寄り、招待の面が満ちる。
+   出典: Cuolega C案 c-news の RECRUIT バナー（実測 2026-10-17: 410 の高さ、余白 70 / 136、写真 2.35:1、hover 1.12 → 1 を 1.5s）。依頼側「天地を広げ、写真スペースを置いて、バナーボタンっぽく」 */
+.rows__item:has(.rows__a--invite) { border-bottom: 0; margin-top: 32px; }
+.rows__item:has(+ .rows__item .rows__a--invite) { border-bottom: 0; }
+.rows__a--invite { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: 40px 64px; padding: 64px 80px; min-height: 400px; background: var(--cds-bg-soft); transition: background-color 0.9s var(--cds-ease); }
+.rows__bnr-text { display: grid; justify-items: start; min-width: 0; }
+.rows__bnr-media { display: block; min-width: 0; --i: 0; }   /* 行の番号（--i）を面の遅れに引き継がない */
+.rows__a--invite .rows__title { font-family: var(--cds-font-display, var(--cds-font-en)); font-weight: 300; font-size: clamp(26px, 2.5vw, 36px); line-height: 1.25; letter-spacing: -0.01em; background: none; padding-bottom: 0; white-space: nowrap; }   /* 題は 1 行（依頼側 2026-10-17）。列は 1:1、36px まで */
+.rows__a--invite .rows__sub { margin-top: 14px; font-family: var(--cds-font-en); font-size: 13px; font-weight: 500; letter-spacing: 0.14em; text-transform: uppercase; color: color-mix(in srgb, var(--cds-text) 70%, transparent); }
+.rows__a--invite .rows__act--invite { margin-top: 40px; justify-self: stretch; width: 100%; max-width: 480px; }
+.rows__a--invite .invite { width: 100%; min-height: 60px; }   /* 文の列の幅いっぱいの CTA（依頼側 2026-10-17） */
+/* バナーの中の VISUAL ASSETS は地を塗らない（灰の面の上にもう 1 枚の灰を重ねない。依頼側 2026-10-17「visual asset の背景のグレーまだ残っています」）。写真の予定箇所はラベルだけで示す */
+.rows__a--invite .va__in { background: transparent; transition: transform 1.4s var(--cds-ease); }
+@media (hover: hover) {
+  a.rows__a--invite:hover .invite { color: var(--cds-bg); }
+  a.rows__a--invite:hover .invite__fill { transform: scaleX(1); transition-duration: 0.7s; }
+  a.rows__a--invite:hover .va.is-inview .va__in { transform: scale(1.03); }
+}
+@media (max-width: 960px) {
+  .rows__a--invite { grid-template-columns: 1fr; padding: 40px; min-height: 0; }
+  .rows__bnr-media { order: -1; }
+  .rows--news .rows__a { grid-template-columns: minmax(0, 1fr) auto; }
+  .rows--news .rows__meta { grid-column: 1 / -1; }
+}
+@media (max-width: 767px) {
+  .rows__act-t { display: none; }   /* SP は矢印だけ（依頼側 2026-10-17） */
+  .rows__a, .rows--news .rows__a { grid-template-columns: minmax(0, 1fr) auto; gap: 6px 16px; padding: 22px 0; }
+  .rows__title { font-size: 16px; }
+  .rows--lg .rows__title { font-size: 22px; }
+  .rows__act { font-size: 12px; gap: 10px; }
+  .rows__act--invite { grid-column: 1 / -1; justify-self: start; width: 100%; max-width: 320px; margin-top: 12px; }
+  .rows__a--invite .invite { min-height: 56px; }
+  .rows__a--invite { grid-template-columns: 1fr; padding: 24px 20px 32px; gap: 24px; min-height: 0; }
+  .rows__bnr-media { order: -1; }
+  .rows__a--invite .rows__title { font-size: 24px; white-space: normal; }
+  .rows__a--invite .rows__sub { margin-top: 10px; }
+  .rows__a--invite .rows__act--invite { margin-top: 24px; }
+  .rows__item:has(.rows__a--invite) { margin-top: 24px; }
+}

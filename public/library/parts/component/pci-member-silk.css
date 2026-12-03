@@ -1,0 +1,21 @@
+/* pci-member-silk — メンバーの写真枠（8:5）に、撮影までの仮の写真
+   依頼側 2026-11-16「撮影はあとで。一旦四角の枠にシンプルめでサイトのトーンに合うグラフィックを」→ 案の中から 11-17「P1 写真 絹のひだ」に決定
+   ・元写真: Unsplash MaD9gumQxGM（黒い絹のひだ・無料ライセンス）。1 枚から人ごとに違う場所を切り出し、紺と金の 2 色に落とした
+     （黒地: 地 #171724 → 金 #cdb38c / 白地: 地 #ebeae7 → 金 #8c6a45）。生成は _tools_20261112/member_photo.py
+   ・番号は人: 1 青木 / 2 吉田 / 3 河野 / 4 岸田 / 5 渡邊（トップの抜粋と Members ページで同じ人は同じ絵）
+   ・白地版は html の pci-design-light を見て、白地用の画像に差し替える（html は両方同じまま）
+   ・撮影後は、このファイルの読み込みと .mbr-silk の span を外し、写真の img に差し替える */
+.mbr-silk { position: absolute; inset: 0; background: center / cover no-repeat; pointer-events: none; }
+.mbr-silk--1 { background-image: url(../../../assets/photos/mbr-silk-1.webp); }
+.mbr-silk--2 { background-image: url(../../../assets/photos/mbr-silk-2.webp); }
+.mbr-silk--3 { background-image: url(../../../assets/photos/mbr-silk-3.webp); }
+.mbr-silk--4 { background-image: url(../../../assets/photos/mbr-silk-4.webp); }
+.mbr-silk--5 { background-image: url(../../../assets/photos/mbr-silk-5.webp); }
+html:has(link[href*="pci-design-light"]) .mbr-silk--1 { background-image: url(../../../assets/photos/mbr-silk-1-light.webp); }
+html:has(link[href*="pci-design-light"]) .mbr-silk--2 { background-image: url(../../../assets/photos/mbr-silk-2-light.webp); }
+html:has(link[href*="pci-design-light"]) .mbr-silk--3 { background-image: url(../../../assets/photos/mbr-silk-3-light.webp); }
+html:has(link[href*="pci-design-light"]) .mbr-silk--4 { background-image: url(../../../assets/photos/mbr-silk-4-light.webp); }
+html:has(link[href*="pci-design-light"]) .mbr-silk--5 { background-image: url(../../../assets/photos/mbr-silk-5-light.webp); }
+/* 2026-11-24 Partner に「Sky Blue」（AIX Design Unit）を追加。絹は他の 5 枚と形が重ならないよう、4 の辺りを左右反転して寄せた切り出し（幅 0.4）で、色をスカイブルーに（PALETTE=sky member_photo.py <silk> sky 0.04 0.7 1.3 0.4 <5 人分の中心> <out> 1 の 4 枚目） */
+.mbr-silk--sky { background-image: url(../../../assets/photos/mbr-sky.webp); }
+html:has(link[href*="pci-design-light"]) .mbr-silk--sky { background-image: url(../../../assets/photos/mbr-sky-light.webp); }

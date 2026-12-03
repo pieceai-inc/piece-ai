@@ -1,0 +1,19 @@
+/* fit-guard — どの端末でも横にはみ出さない（デザイン案だけ。project.json の css）。
+   依頼側 2026-10-25「iPhone 17 で見たとき、スマホの右側に VISUAL ASSETS が寄っていたのでセンターに。どのデバイスで見ても表示崩れしないように」
+   原因: 画面いっぱいの面（Luxury AI の .ofr__tsr、名前の由来の .creed__name。幅 100vw ＋ 左へ calc(50% − 50vw)）が、自動の幅の格子の列（.ofr / .creed の暗黙の列、SP の 1fr）に入っている。
+   Safari は列の最小幅にこの 100vw を数えるので、列が画面より左右の余白（2 × gutter ≒ 40px）ぶん広がり、同じ列の写真枠・図解・札が右へはみ出し、面も右へずれた（Chrome は数えないので崩れない）。
+   列を「0 から画面の内側まで」に固定し、格子の子は縮めるようにする（画面いっぱいの面は、列の幅を基準に左右へ出るので中央のまま） */
+.ofr, .creed { grid-template-columns: minmax(0, 1fr); }
+.ofr > *, .ofr__item > *, .creed > *, .creed__pair > *, .ofr__plist > li, .vgr > *, .art > * { min-width: 0; }
+.ofr__item--teaser { grid-template-columns: minmax(0, 1fr); }
+@media (max-width: 960px) {
+  .ofr__item, .ofr__item--rev, .ofr__item--quiet, .ofr__item--quiet.ofr__item--rev, .ofr__item--teaser { grid-template-columns: minmax(0, 1fr); }
+  .creed__pair { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 767px) {
+  .ofr__plist, .ofr__item--wide .ofr__plist { grid-template-columns: minmax(0, 1fr); }
+}
+.va, .uxs { max-width: 100%; }
+@media (max-width: 767px) {
+  .vgr, .vgr--offset, .vgr--trio, .vgr--pair, .vgr--band-pair, .art { grid-template-columns: minmax(0, 1fr); }   /* SP の 1fr も、中身の最小幅で列が広がらないように */
+}

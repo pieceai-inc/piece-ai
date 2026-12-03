@@ -14,3 +14,7 @@ node_modules/
 
 # ビルドキャッシュ
 .turbo/
+
+# macOS / ツールの作業ファイル
+.DS_Store
+.omc/

@@ -1,0 +1,20 @@
+/* 2026-11-08「作ってもらったこのシンボルは一旦とる」: index.html から印（.lux-seal）とこの CSS の読み込みを外した。戻すときは scripts/luxury-seal/make-luxury-seal.py の出力を figure.va--drift の .va__in の隣に入れ、invite-gold.css の次でこの CSS を読む */
+/* luxury-seal — Personal AI Agent の写真の真ん中に置く印（デザイン案だけ。index.html の figure.va--drift の中、.va__in の隣）
+   依頼側 2026-11-08「Personal AI Agent の写真の真ん中に、AI For Personal と Luxury AI が紐づいていることがわかるように、
+   同じゴールドを使ったシンボルマークを入れる。荘厳で少し歴史あり、ラグジュアリー感」
+   → 同日「色べた・円の囲み・AI の文字はいらない。説明的にしすぎない」→ 三角＋月桂樹を何度か試し「三角にこだわらなくて良い」
+   → 同日「もっと洗練された、シンボリックなマークに」→ 結び と 三片 の方向 →「水引だと和すぎる」→ 強弱のある一本の帯（中心に抜き線）
+   → 同日「形はこれをベースにもう少しよく。さっぱりしすぎている」＋ 三片の方向で:
+     三つ葉結びの帯は、下をくぐる 3 か所の隙間で自然に 3 つのピースに分かれる。そのピースを べた／粗い彫り／細い彫り に描き分けた（2 案から依頼側が選択）
+   形（SVG は index.html に直書き。生成は scripts/luxury-seal/make-luxury-seal.py。引数なしでこの形が出る）:
+     三つ葉結び（トレフォイル）: x ＝ sin t ＋ 1.6 sin 2t、y ＝ cos t − 1.6 cos 2t、一番大きな輪を真上に。外形 184 / 240
+     帯の幅は結びの中心からの距離で変わる（交差の近く 6 → 外側の輪 24、指数 1.6）。3 か所の交差は上下交互、くぐる側は上の帯の両側 2.4 を抜く
+     3 つのピース（くぐる所からくぐる所まで）: 1 つは金のべた、1 つは帯を横切る彫り（間 2.9・太さ 1.5）、1 つは細い彫り（間 2.1・太さ 1.0）。
+       彫りのピースは両縁に 1.0 の線を引いて形を保つ。継ぎ目はくぐる隙間の中に隠れるので、帯の上に余計な線は出ない
+     意味は言葉にしない（三つのピースがひとつに結ばれる・端がない）。囲み・文字・飾りは持たない
+   色: 招待のボタン（invite-gold.css の --gold）と同じ金。黒地 #cdb38c / 白地 #8c6a45
+   大きさ: 印の箱の幅＝写真の幅の 40%（結びそのものは箱の 77%、写真の幅の約 31%）。SP でも 140px は下回らない。
+   写真は寄っていく（photo-drift）が、印は .va__in の外なので動かない */
+.lux-seal { position: absolute; left: 50%; top: 50%; z-index: 1; width: max(40%, 140px); transform: translate(-50%, -50%); pointer-events: none; color: #cdb38c; }
+html:has(link[href*="pci-design-light"]) .lux-seal { color: #8c6a45; }
+.lux-seal__svg { display: block; width: 100%; height: auto; }

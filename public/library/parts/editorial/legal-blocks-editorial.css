@@ -1,0 +1,9 @@
+/* legal-blocks-editorial — 規約・方針のページ（出典: Wireframe privacy.html / security.html の .body / .blk。幅 44em → 760、ブロック間 28 → 56） */
+.legal { padding-top: calc(var(--cds-header-h) + var(--cds-sec-y)); }
+.legal__body { display: grid; gap: 56px; max-width: 760px; margin-inline: 0; margin-left: var(--prs-indent, 25%); }
+.legal__body--600 { max-width: 600px; }
+.legal__blk { display: grid; gap: 16px; }
+.legal__h { font-family: var(--cds-font-display, var(--cds-font-en)); font-weight: 400; font-size: clamp(20px, 1.6667vw, 24px); line-height: 1.4; letter-spacing: 0; color: var(--cds-text); }
+.legal__p { color: var(--cds-text-body); }
+@media (max-width: 960px) { .legal__body { --prs-indent: 0; } }
+@media (max-width: 767px) { .legal__body { gap: 40px; } }

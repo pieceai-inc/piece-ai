@@ -1,0 +1,152 @@
+/* prose-focus-scroll — 読み位置の段落だけ浮かぶ・左に章名
+   出典: littleplains.com（本文 600 幅、透明度だけの出現 0.5s → 0.6s）、Master Prompt §12（一つずつ意味が立ち上がる）。
+   未読 0.3 / 読んだ 0.6 / 読み位置 1.0。runtime の [data-focus] が .is-focus / .is-read を付ける（読み位置は画面の 45%） */
+.pfs { display: grid; grid-template-columns: minmax(0, 1fr) min(600px, 50%); gap: 48px var(--cds-col-gap); align-items: start; }
+.pfs__sticky { position: sticky; top: calc(var(--cds-header-h) + 48px); }
+.pfs__sticky .ed-sub { margin-top: 16px; }
+.pfs__body { display: grid; gap: 28px; padding-top: 12px; }
+.pfs__p { font-size: clamp(17px, 1.25vw, 18px); line-height: 1.8; letter-spacing: 0.01em; color: var(--cds-text); opacity: 0.3; transition: opacity 0.9s var(--cds-ease); word-break: auto-phrase; }
+.pfs__p.is-read { opacity: 0.6; }
+.pfs__p.is-focus { opacity: 1; }
+/* 結び: セリフで一段大きく（流れの終点。Doc「もっと大切なこと」「取り戻すこと」） */
+/* 結びの 2 段落も同じ大きさ（大きくすると「ここだけ大きいのが不自然」依頼側 2026-10-17）。行間は 1.9 → 1.8（「行間だけ少し詰めたい」） */
+.pfs__p--tail { font-weight: 500; }
+@media (prefers-reduced-motion: reduce) { .pfs__p { opacity: 1; transition: none; } }
+.is-static .pfs__p { opacity: 1; }
+@media (max-width: 960px) {
+  .pfs { grid-template-columns: 1fr; gap: 40px; }
+  .pfs__sticky { position: static; }
+  .pfs__p br { display: none; }
+}
+@media (max-width: 767px) {
+  .pfs__body { gap: 24px; }
+  .pfs__p { font-size: 16px; line-height: 1.8; }
+}
+
+/* ===== 左のイラスト（デザイン案。.pfs-ill。依頼側 2026-10-24「About のこのセクションでカチッと止まって、文字が濃くなっていくのに合わせて、左でイラストがアニメーションを伴って出てくる。参考 coralcap.co。背景色は今のまま」）
+   参考の実測（coralcap.co）: 左は画面の高さいっぱいの sticky、右の段が進むごとにイラストを opacity 0.3s で切り替え、各イラストは 8s ループ。
+   ここでは: 章名の下にイラストを置き、章名ごと画面に固定（top ＝ ヘッダー ＋ 48、高さ ＝ 画面 − ヘッダー − 96）。場面は runtime が読み位置の段落から data-scene に書く。
+   場面が変わる段落の前に間（PC 14svh / SP 8svh）を取り、1 つの場面を見る時間を作る。最後の場面を見届けられるよう、本文の下に 36svh の余白（28svh では最後の段落で固定が 67px 早く外れた） */
+.pfs-ill .pfs__side { align-self: stretch; }   /* 左の列を本文の高さまで伸ばし、その中で章名とイラストを固定する（中身の高さのままだと sticky が動けない） */
+.pfs-ill .pfs__sticky { height: calc(100svh - var(--cds-header-h) - 96px); display: flex; flex-direction: column; }
+.pfs-ill .pfs__ill { flex: 1 1 auto; min-height: 0; margin-top: 32px; display: flex; align-items: center; justify-content: flex-start; }
+/* 場面が変わる段落の前に足していた間（PC 14svh / SP 8svh）は外した（2026-10-24「行間がワイヤーのときからパラパラと空いているので戻す」）。段落の間はワイヤーと同じ */
+/* 代わりに、イラストが切り替わる段落で「カチッと」止める（同日「アニメーションのイラストが切り替わるときのカチッと止めることでうまく調整する」）。
+   段落の上端が読み位置（PC 45% / SP 72%）の 24px 上に来る所に吸着。proximity なので、その近くでスクロールを止めたときだけ吸い付く */
+html:has(.pfs-ill) { scroll-snap-type: y proximity; }
+.pfs-ill .pfs__p--scene, .pfs-ill [data-scenes] > :first-child { scroll-snap-align: start; scroll-margin-top: calc(var(--focus-line, 0.45) * 100svh - 24px); }
+@media (prefers-reduced-motion: reduce) { html:has(.pfs-ill) { scroll-snap-type: none; } }
+.pfs-ill .pfs__body { padding-bottom: 36svh; }
+.pfs__snap { display: none; }
+
+/* PC（961 以上）: 章ごと画面に固定する（.pfs-pin。依頼側 2026-10-24「このセクションが綺麗に見えるところで止まって、イラストと文字の濃くなる動き・表示だけがスクロールに連動」「本文がイラストより上に上がるレイアウトにならないように」）。
+   章の高さ ＝ 画面 ＋ 段落数 × 26svh（1 段落ぶんの送り）。中身（章名・イラスト・本文）は画面の高さの舞台に sticky で留まり、本文は動かない。
+   読み位置・場面は runtime が送りの割合から決める（[data-focus-pin]）。吸着点は場面が変わる段落の区間の中ほど。
+   画面が低くて本文が収まらないときは prose-focus-helix.js が .pfs-pin--off を付け、従来の流れ（左だけ固定）に戻す */
+@media (min-width: 961px) {
+  /* 最後に 30svh の送りを足す（そのあいだ固定したまま最後の場面を見せる。イラストは章が画面から出ていくときに本文と一緒にばらける。
+     2026-10-25「最後にイラストがなくなり本文だけで左が空いたままにならないように」で 70svh → 30svh、はじけは固定が外れてから） */
+  .pfs-pin:not(.pfs-pin--off) { --pin: 1; --pin-step: 26svh; position: relative; height: calc(130svh + var(--pin-n, 9) * var(--pin-step)); padding-top: 0; padding-bottom: 0; }
+  .pfs-pin:not(.pfs-pin--off) > .wrap { position: sticky; top: 0; height: 100svh; display: flex; flex-direction: column; justify-content: center; padding-top: calc(var(--cds-header-h) + 4px); padding-bottom: 20px; }
+  .pfs-pin:not(.pfs-pin--off) .pfs { align-items: center; width: 100%; }   /* 縦並びの flex の中で左右の auto の余白があると中身の幅に縮み、本文の列が 389px になった */
+  .pfs-pin:not(.pfs-pin--off) .pfs__side { align-self: stretch; }
+  .pfs-pin:not(.pfs-pin--off) .pfs__sticky { position: static; height: min(calc(100svh - var(--cds-header-top, 0px) - var(--cds-header-h) - 48px), 780px); }
+  .pfs-pin:not(.pfs-pin--off) .pfs__body { padding: 0; gap: min(28px, 2.9svh); }   /* 画面が 970px 以上ならワイヤーと同じ 28px・18px。低い画面だけ高さに合わせて少し詰める */
+  .pfs-pin:not(.pfs-pin--off) .pfs__p { font-size: max(14px, min(clamp(17px, 1.25vw, 18px), 1.85svh)); }
+  .pfs-pin:not(.pfs-pin--off) .pfs__p--scene, .pfs-pin:not(.pfs-pin--off) [data-scenes] > :first-child { scroll-snap-align: none; }
+  .pfs-pin:not(.pfs-pin--off) .pfs__snap { display: block; position: absolute; left: 0; top: calc(var(--k) * var(--pin-step)); width: 1px; height: 1px; pointer-events: none; scroll-snap-align: start; }
+}
+
+/* 場面の姿（SVG の g に CSS の transform。単位は viewBox 600×700 の座標）。要素そのものが動く（画像の差し替えではない。依頼側 2026-10-24「前の感じに戻す」） */
+.pfs-ill .pfsi { display: block; height: 100%; max-height: 640px; width: auto; max-width: 100%; overflow: visible; }
+.pfsi g, .pfsi path { transform-box: view-box; }
+.pfsi__a { transform: translate(72px, 60px); transition: transform 1.4s var(--cds-ease); }
+.pfsi__a-solid, .pfsi__a-wave, .pfsi__b, .pfsi__hx, .pfsi__pl { opacity: 0; transition: opacity 0.9s var(--cds-ease), transform 1.4s var(--cds-ease); will-change: opacity, transform; }
+.pfsi__a-solid { transform: translateY(28px); }                 /* 1: 下から立ち上がる */
+.pfsi__b { transform: translate(48px, 12px); }                    /* 5: 右から寄ってくる */
+.pfsi__a-bands { animation: pfsiBandsA 16s linear infinite; }     /* 2〜3: 太く柔らかな斜めの波がゆっくり流れ続ける（周期 78。2026-10-25 細い横縞から） */
+@keyframes pfsiBandsA { to { transform: translateY(-78px); } }
+.pfsi__shade { opacity: 0; transform: translateY(180px); transition: opacity 1.2s var(--cds-ease), transform 1.8s var(--cds-ease); }
+@keyframes pfsiFlow { to { transform: translateX(-44px); } }
+@keyframes pfsiFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+
+/* 2〜3 左上の球と芽: 球が下から昇り（0.9s）、茎が 1.1s で伸び、葉が根元から開いて（0.15s ずつ）揺れる。芽ごとゆっくり浮かぶ */
+.pfsi__sp, .pfsi__c, .pfsi__bl, .pfsi__pb { opacity: 0; transition: opacity 0.9s var(--cds-ease), transform 1.4s var(--cds-ease); will-change: opacity, transform; }
+.pfsi__sp { transform: translateY(30px); }
+.pfsi__sp-float { animation: pfsiFloat 6.5s ease-in-out infinite; }
+.pfsi__sp-stem { stroke-dashoffset: 1; transition: stroke-dashoffset 1.1s var(--cds-ease) 0.4s; }
+.pfsi__sp-leaf { transform: scale(0); transform-origin: 0 0; transition: transform 1s cubic-bezier(0.34, 1.3, 0.5, 1); transition-delay: calc(0.9s + var(--i, 0) * 0.15s); }
+/* 5・7 奥の横顔 C: 右上から少し降りて現れ（A・B の 0.5s あと）、波の浮き彫りが 12s でゆっくり上へ流れ続ける（周期 84） */
+.pfsi__c { transform: translate(16px, -24px); }
+.pfsi__c-bands { animation: pfsiBands 12s linear infinite; }
+@keyframes pfsiBands { to { transform: translateY(-84px); } }
+
+/* 4 螺旋の帯: 左下から奥へ巻きながら現れ（0.92 倍・左下 40px から）、光の線が帯に沿って奥へ走り続ける（加速）。帯全体はゆっくり揺れる */
+.pfsi__hx { transform: translate(-40px, 40px) scale(0.92); transform-origin: 300px 360px; }
+/* 束: 帯は 1 本ずつ（--d ずつ遅れて）根元から伸びて増え、軸のまわりを回り続ける（形は prose-focus-helix.js が毎フレーム描き直す） */
+.pfsi__hx-flow { animation: pfsiHxFlow 2.4s linear infinite; }
+.pfsi__hx-body { animation: pfsiHxSway 9s ease-in-out infinite; transform-origin: 300px 360px; }
+@keyframes pfsiHxFlow { from { stroke-dashoffset: 1000; } to { stroke-dashoffset: 0; } }
+@keyframes pfsiHxSway { 0%, 100% { transform: rotate(0deg); } 50% { transform: rotate(-2.5deg) translateY(-6px); } }
+
+/* 6 波に載る円盤の段（2026-10-25 添付）: 大きな波の帯が左下から巻き上がるように現れ、内側の帯が続き（0.2s あと）、円盤が下の段から順に（0.15s ずつ）上がってはまり、最後に珊瑚色の球が浮かぶ */
+.pfsi__dw-wave { opacity: 0; transform: translate(-36px, 24px) rotate(-4deg); transform-origin: 300px 560px; transition: opacity 1s var(--cds-ease), transform 1.4s var(--cds-ease); transition-delay: calc(var(--i, 0) * 0.2s); }
+.pfsi__dw-ball { opacity: 0; transform: translateY(30px); transition: opacity 1s var(--cds-ease) 0.8s, transform 1.6s var(--cds-ease) 0.8s; }
+/* 7 植物: 台座 → 茎が 1.2s で伸び、葉が根元から開き（0.12s ずつ）、球が昇る。葉は根元を軸にゆっくり揺れ、球は浮かぶ */
+.pfsi__pl-base { opacity: 0; transform: translateY(24px); transition: opacity 0.9s var(--cds-ease), transform 1.2s var(--cds-ease); }
+.pfsi__disc { opacity: 0; transform: translateY(30px); transition: opacity 0.8s var(--cds-ease), transform 1.1s var(--cds-ease); transition-delay: calc(0.15s + var(--i, 0) * 0.15s); }
+.pfsi__stem { stroke-dashoffset: 1; transition: stroke-dashoffset 1.2s var(--cds-ease) 0.5s; }
+.pfsi__leaf { transform: scale(0); transform-origin: 0 0; transition: transform 1s cubic-bezier(0.34, 1.3, 0.5, 1); transition-delay: calc(0.9s + var(--i, 0) * 0.12s); }
+.pfsi__leaf-sway { transform-origin: 0 0; animation: pfsiSway 5.5s ease-in-out infinite; animation-delay: var(--d, 0s); }
+.pfsi__sun { opacity: 0; transform: translateY(40px); transition: opacity 1s var(--cds-ease) 1.2s, transform 1.6s var(--cds-ease) 1.2s; }
+.pfsi__sun-float { animation: pfsiFloat 6s ease-in-out infinite; }
+@keyframes pfsiSway { 0%, 100% { transform: rotate(-4deg); } 50% { transform: rotate(4deg); } }
+/* 6 左上: 大きな葉が左上から回りながら舞い降り（1.6s）、その後は軸の付け根を中心にゆっくり揺れる。珊瑚色の球は下から浮かび上がって漂う */
+.pfsi__bl { transform: translate(-50px, -60px) rotate(-14deg); transform-origin: 226px 372px; transition: opacity 1s var(--cds-ease) 0.3s, transform 1.8s var(--cds-ease) 0.3s; }
+.pfsi__bl-sway { transform-origin: 0 0; animation: pfsiBigSway 8s ease-in-out infinite; }
+@keyframes pfsiBigSway { 0%, 100% { transform: rotate(-3deg); } 50% { transform: rotate(3deg) translateY(-4px); } }
+.pfsi__pb { transform: translateY(36px); transition: opacity 1s var(--cds-ease) 0.7s, transform 1.6s var(--cds-ease) 0.7s; }
+.pfsi__pb-float { animation: pfsiFloat 7s ease-in-out infinite; animation-delay: -2s; }
+
+/* 場面の対応 */
+.pfs-ill[data-scene="1"] .pfsi__a-solid { opacity: 1; transform: none; }
+.pfs-ill[data-scene="2"] .pfsi__a-wave, .pfs-ill[data-scene="3"] .pfsi__a-wave { opacity: 1; }
+.pfs-ill[data-scene="3"] .pfsi__shade { opacity: 1; transform: none; }   /* 3: 下から仄暗い影が上がる */
+/* 2026-10-25「イラストが重複している」: 3 は芽を出さず（2 と同じ絵にしない）、7 は 5 の三人の横顔を繰り返さず植物に、6 は添付の波に載る円盤の段に */
+.pfs-ill[data-scene="2"] .pfsi__sp { opacity: 1; transform: none; }
+.pfs-ill[data-scene="2"] .pfsi__sp-stem { stroke-dashoffset: 0; }
+.pfs-ill[data-scene="2"] .pfsi__sp-leaf { transform: scale(1); }
+.pfs-ill[data-scene="4"] .pfsi__hx { opacity: 1; transform: none; }
+.pfs-ill[data-scene="5"] .pfsi__a { transform: translate(-30px, 110px) scale(0.86); }
+.pfs-ill[data-scene="5"] .pfsi__a-solid { opacity: 1; transform: none; }
+.pfs-ill[data-scene="5"] .pfsi__b { opacity: 1; transform: none; }
+.pfs-ill[data-scene="5"] .pfsi__c { opacity: 1; transform: none; transition-delay: 0.5s; }
+.pfs-ill[data-scene="6"] .pfsi__dw-wave, .pfs-ill[data-scene="6"] .pfsi__disc, .pfs-ill[data-scene="6"] .pfsi__dw-ball { opacity: 1; transform: none; }
+.pfs-ill[data-scene="7"] .pfsi__pl { opacity: 1; }
+.pfs-ill[data-scene="7"] .pfsi__pl-base, .pfs-ill[data-scene="7"] .pfsi__sun { opacity: 1; transform: none; }
+.pfs-ill[data-scene="7"] .pfsi__stem { stroke-dashoffset: 0; }
+.pfs-ill[data-scene="7"] .pfsi__leaf { transform: scale(1); }
+.pfs-ill[data-scene="7"] .pfsi__bl, .pfs-ill[data-scene="7"] .pfsi__pb { opacity: 1; transform: none; }
+
+/* 静的化（撮影）は遷移なしで今の場面。動きを減らす設定は最後の場面で止める（runtime が data-scene を最後にする） */
+/* 場面の切り替えのはじけ・集まり（prose-focus-helix.js が --bx / --by / --br / --bs を入れる）。個別の translate / rotate / scale なので、場面ごとの transform とは重なる */
+/* 切り替え: 出ていくパーツは短く下へ沈みながらばらけて 0.6s で消える（2026-10-24「激しすぎる。品のある切り替わり方に。ささっと要素がばらけていく形に」） */
+.pfs-ill .pfsi .is-burst { animation: pfsiBurst 0.6s cubic-bezier(0.33, 0, 0.2, 1) var(--bd, 0s) both !important; }
+@keyframes pfsiBurst { 0% { translate: 0 0; rotate: 0deg; scale: 1; opacity: 1; } 100% { translate: var(--bx) var(--by); rotate: var(--br); scale: var(--bs); opacity: 0; } }
+.pfs-ill .pfsi .is-gather { translate: var(--bx) var(--by); rotate: var(--br); scale: var(--bs); opacity: 0 !important; transition: none !important; }
+.pfs-ill .pfsi .is-gathering { transition: translate 0.9s cubic-bezier(0.22, 0.61, 0.36, 1) 0.15s, rotate 0.9s cubic-bezier(0.22, 0.61, 0.36, 1) 0.15s, scale 0.9s cubic-bezier(0.22, 0.61, 0.36, 1) 0.15s, opacity 0.8s ease 0.15s, transform 1.4s var(--cds-ease) !important; }   /* 出ていくパーツが消えはじめてから（0.15s 遅れ）、行き過ぎなしで静かに */
+.pfs-ill .pfsi .is-reset { transition: none !important; }
+.is-static .pfsi, .is-static .pfsi * { transition: none !important; animation: none !important; }
+@media (prefers-reduced-motion: reduce) { .pfsi, .pfsi * { transition: none !important; animation: none !important; } }
+
+/* SP・タブレット（960 以下）: 章名とイラストを画面の上に帯として固定し、本文はその下を流れる（読み位置も帯の下 72% に）。
+   章名とイラストを本文と同じ格子の区画に重ね、帯の中で sticky にする（別の行に置くと sticky が効かない） */
+@media (max-width: 960px) {
+  .pfs-ill .pfs { grid-template-columns: 1fr; grid-template-areas: "x"; gap: 0; }
+  .pfs-ill .pfs__side, .pfs-ill .pfs__body { grid-area: x; }
+  .pfs-ill .pfs__side { align-self: stretch; z-index: 2; pointer-events: none; }
+  .pfs-ill .pfs__sticky { position: sticky; top: 0; height: 54svh; padding-top: 20px; background: var(--cds-bg); }
+  .pfs-ill .pfs__sticky::after { content: ""; position: absolute; left: 0; right: 0; top: 100%; height: 40px; background: linear-gradient(var(--cds-bg), transparent); }
+  .pfs-ill .pfs__ill { margin-top: 12px; justify-content: center; }
+  .pfs-ill .pfs__body { --focus-line: 0.72; padding-top: calc(54svh + 32px); padding-bottom: 24svh; }
+}

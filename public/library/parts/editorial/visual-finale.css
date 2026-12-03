@@ -1,0 +1,70 @@
+/* visual-finale — 小さな枠がスクロールで全面に開く終景
+   出典: Master Prompt §23〜§24、PLAYBOOK §6（sticky ＋ travel、進行度は距離）/ §14（ブレイク 240・余韻 176）。
+   --p は runtime の [data-progress]（0〜1、0.01 刻み）。段の間を 0.8s の ease でつなぐので、量子化が見えない（0.4s では段差が残った）。
+   枠の初期値: 上下 7.5svh（85svh の面に対して 70svh → 高さ 85 − 15 ＝ 70svh）、左右 22vw（幅 56vw）→ 0 で全面 */
+.fin { position: relative; background: var(--cds-bg); color: var(--cds-text); --fin-h: 85svh; --fin-ix: 0.44; --fin-iy: 0.1765; }
+.fin--h75 { --fin-h: 75svh; --fin-iy: 0.2; }
+.fin--h100 { --fin-h: 100svh; --fin-iy: 0.15; }
+.fin__break { height: clamp(160px, 16.6667vw, 240px); }
+.fin--b160 .fin__break { height: clamp(112px, 11.1111vw, 160px); }
+.fin__travel { position: relative; height: calc(100svh + 60svh); --q: clamp(0, calc(var(--p, 0) * 2), 1); }   /* 送り 60svh。枠は前半で開き切る（依頼側 2026-10-17「動き出しが遅い」） */
+.fin__sticky { position: sticky; top: 0; height: 100svh; display: grid; place-items: center; overflow: hidden; }
+/* 枠の開き（2026-11-08「森の写真のインタラクションがかくかくする」）: clip-path ＋ 0.6s の transition をやめた。開きは finale-smooth.js が丸めずに滑らかに求めた --qs（無ければ --q）。
+   枠は「窓の外を地の色で覆う」覆い（::after の大きな box-shadow）を transform の scale だけで動かす。描き直しが起きず、合成だけで動く。
+   覆いの窓の大きさは前の clip-path と同じ: 左右 (1 − q) × 22vw ずつ（幅の 44%）、上下 (1 − q) × 7.5svh ずつ（面の高さに対する割合を --fin-iy に） */
+.fin__frame { position: relative; width: 100%; height: var(--fin-h); overflow: hidden; --qq: var(--qs, var(--q, 0)); }
+.fin__frame::after { content: ""; position: absolute; inset: 0; z-index: 3; pointer-events: none; box-shadow: 0 0 0 100vmax var(--cds-bg); transform: scale(calc(1 - (1 - var(--qq)) * var(--fin-ix)), calc(1 - (1 - var(--qq)) * var(--fin-iy))); transform-origin: 50% 50%; will-change: transform; }
+.fin__frame .va__in { transform: scale(calc(1.04 - var(--qq) * 0.04)); will-change: transform; }
+/* 結びの語は面の中のコピー（依頼側 2026-10-17「写真の中にコピーとして。下のスペースは無しに」）: 中央、表示語 clamp(22, 3vw, 44) / 500 / 0.24em、枠が 55% 以上開いたところから 0.8s で現れる。VISUAL ASSETS のラベルは上へ逃がす */
+/* 結びの語 ＋ 下の文は面の天地中央（VISUAL ASSETS の表記は出さない。依頼側 2026-10-17） */
+.fin__frame .va__label { display: none; }
+.fin__copy { position: absolute; inset: 0; z-index: 2; display: grid; place-items: center; align-content: center; justify-items: center; margin: 0; padding: 0 var(--cds-gutter); text-align: center; font-family: var(--cds-font-display, var(--cds-font-en)); font-size: clamp(22px, 3vw, 44px); font-weight: 500; line-height: 1.2; letter-spacing: 0.14em; text-indent: 0.14em; text-transform: uppercase; color: var(--cds-text); opacity: clamp(0, calc((var(--p, 0) - 0.3) / 0.25), 1); transform: translateY(calc((1 - var(--q, 0)) * 12px)); transition: opacity 0.8s var(--cds-ease), transform 0.8s var(--cds-ease); }
+.is-static .fin__frame::after { display: none; }
+.is-static .fin__frame .va__in { transform: none; }
+.is-static .fin__copy { opacity: 1; transform: none; transition: none; }
+@media (prefers-reduced-motion: reduce) { .fin__frame::after { display: none; } .fin__frame .va__in { transform: none; transition: none; } .fin__copy { opacity: 1; transform: none; transition: none; } }
+/* 動画の終景（デザイン案。依頼側 2026-10-24「動画を入れたい。じんわり、ブルー系の色がほんのり少し徐々にだけ入る」）
+   参考 v6.usestate.org 実測: 動画 1280×720 / muted・loop・playsinline・autoplay / object-fit cover、くすんだ森に霧の層（乗算 50%）。色が変わる演出は無い → 色の滲みはここで足す。
+   ・動画の地は霧の色（読み込み前に暗い面が出て、墨の文字が沈まないように）。.va__in で isolation し、滲みの色を動画にだけ混ぜる
+   ・色の滲み: 「color」の重ね（明るさは動画のまま、色相と彩度だけ青へ）を不透明度 0 → 0.32。枠が開き切る手前（--p 0.45）を越えたら 8s かけてじんわり。
+     戻ると同じ 8s で引く。静的化・動きを減らす設定では最初から滲んだ状態 */
+.fin__video .va__in { background: #aeb2b6; isolation: isolate; }
+.fin__vid { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; }
+.fin__tint { position: absolute; inset: 0; pointer-events: none; background: var(--fin-tint, #5d7ea6); mix-blend-mode: color; --fin-tint-a: 0.4; opacity: calc(clamp(0, calc((var(--p, 0) - 0.45) * 1000), 1) * var(--fin-tint-a)); transition: opacity 3s cubic-bezier(0.45, 0, 0.25, 1); animation: finBreath 7s ease-in-out infinite; }
+/* 色の変わり方（2026-10-24「霧・木々の揺らめき・風・色の変わり方、動きを速めてメリハリを出す」）: 入りは 3s。そのあとブルーとグリーンが 7s で交互に濃く薄く（半周期ずらす） */
+@keyframes finBreath { 0%, 100% { background-color: color-mix(in srgb, var(--fin-tint, #5d7ea6) 40%, transparent); } 50% { background-color: var(--fin-tint, #5d7ea6); } }
+/* 森の暗い部分にだけグリーンを少し（依頼側 2026-10-24「森の方、もう気持ち、じんわりグリーンの色も少しだけ入れて綺麗に」）。
+   「soft-light」の重ねは中間〜暗い所ほど効き、明るい霧はほとんど動かない。さらに下側（森の稜線は左が高く右が低いので 190deg）だけに効かせる。
+   ブルーより 1.2s 遅れて、同じ 8s でじんわり */
+.fin__tint--deep { mix-blend-mode: soft-light; --fin-tint-a: 0.7; -webkit-mask-image: linear-gradient(190deg, transparent 40%, #000 72%); mask-image: linear-gradient(190deg, transparent 40%, #000 72%); transition: opacity 3s cubic-bezier(0.45, 0, 0.25, 1) 0.6s; animation-delay: -3.5s; }
+.is-static .fin__tint { opacity: var(--fin-tint-a); transition: none; animation: none; }
+@media (prefers-reduced-motion: reduce) { .fin__tint { opacity: var(--fin-tint-a); transition: none; animation: none; } }
+/* 明るい動画（霧のホワイトアウト。中央の明るさ 213/255）の上の結びの語は墨に（白の文字は 1.4:1 で読めない。墨は 13:1） */
+.fin--ink .fin__copy { color: #0a0a14; }
+/* 動画の上の結びの語は「空」（霧）の中央より少し下へ（依頼側 2026-10-24「もう少し上に。空の中央より少し下に文字のセクションがあるように」）。
+   実測: 空と森の境目は面の高さの約 64〜68%（PC 1440・SP 375 とも中央の列）、空の中央 ≒ 33%。文字の塊の中央を 53% → 39% へ。
+   下に 28svh の余白を足すと、中央揃えの基準が 14svh 上がる（面は 100svh） */
+.fin--video .fin__copy { padding-bottom: 28svh; }
+/* 吸着（デザイン案。依頼側 2026-10-24「このセクションに来たとき、全体が見える位置でカチッと止まって、文字が綺麗に見えるように」）:
+   吸着点は送りの 60%（PC 60svh × 0.6 ＝ 36svh、SP 40svh × 0.6 ＝ 24svh）。ここで --p 0.6 ＝ 枠は開き切り（0.5）、結びの語は出そろう（0.55）。
+   proximity なので、吸着点の近くで止まったときだけ吸い付く（ページの他の場所・フッターでは止まらない）。動きを減らす設定では吸着しない */
+html:has(.fin--snap) { scroll-snap-type: y proximity; }
+.fin__snap { position: absolute; left: 0; top: 36svh; width: 1px; height: 1px; pointer-events: none; scroll-snap-align: start; }
+@media (prefers-reduced-motion: reduce) { html:has(.fin--snap) { scroll-snap-type: none; } }
+.fin--ink .fin__copy-sub { color: rgba(10, 10, 20, 0.78); }
+/* 下の文: 本文の大きさ、字送りは通常、中央揃え */
+.fin__copy-main { display: block; }
+.fin__copy-sub { display: block; margin-top: 28px; max-width: 44em; font-family: var(--cds-font-en); font-size: clamp(15px, 1.25vw, 18px); font-weight: 400; line-height: 1.8; letter-spacing: 0.02em; text-transform: none; text-indent: 0; color: var(--cds-text-body); }
+@media (max-width: 767px) {
+  .fin__copy-sub { margin-top: 20px; font-size: 14px; }
+  .fin { --fin-h: 70svh; }
+  .fin--h100 { --fin-h: 100svh; }
+  .fin__travel { height: calc(100svh + 40svh); }
+  .fin__snap { top: 24svh; }   /* SP の送り 40svh × 0.6 */
+  .fin { --fin-ix: 0.24; --fin-iy: 0.1714; }   /* SP の窓: 左右 (1 − q) × 12vw、上下 (1 − q) × 6svh（面 70svh に対して 12/70） */
+  .fin--h100 { --fin-iy: 0.12; }
+  .fin__copy { font-size: clamp(20px, 6vw, 26px); letter-spacing: 0.14em; text-indent: 0.14em; }
+  /* 2026-11-08 SP で森を 50% まで上げたので（footer-glass.css）、空は 0〜50%。結びの語の塊の中央を 39% → 24% に。
+     下に 52svh の余白で中央揃えの基準が 26svh 上がる。小さい画面（高さ 670）でもフッター（高さ 300）が文の下端に届かない */
+  .fin--video .fin__copy { padding-bottom: 52svh; }   /* 同日「もう少し上に」: 森を 44% まで上げたので、塊の中央を 24%（空 0〜44% の中央の少し上）に */
+}
