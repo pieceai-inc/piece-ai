@@ -1,0 +1,114 @@
+/* footer-glass — フッターを終景の写真の上に浮かぶすりガラスの面に、上に戻るボタンをすりガラスの円に（デザイン案だけ。project.json の css / js）。
+   依頼側 2026-10-25「フッターはスクロールすると、写真の上に小ぶりの半調の透明感のある帯で、写真の下に参考サイトと同じ感じで表示される。参考 ai-model.jp/movie」
+   「上に戻るボタンをダークグレーの半透明（すりガラスのように綺麗な透明）にして、形を円に。大きさ・形は layerx.co.jp」「世界観・トーンは現サイトに合わせる」「透明感は ai-model の囲みの半調を参考に」
+   参考の実測（ai-model）: フッターは流れの中の面（固定しない）。左右・上 4rem（1600 幅で 40px）、地 rgba(242,242,242,.2)、backdrop-filter blur(10px)、角 clip-path round 1.5rem（15px）、
+   画面に入ったら 1 回だけ inset(100% 50% 0% round 1.5rem) → inset(0%) を 1.4s expo.out（下の中央から開く）、中身は 0.84s 遅れて下から 1.2s。
+   （layerx）円は 52px（r25 ＋ 線 2px）、矢印 12px。
+   ここでは: フッターを自分の高さぶん上へ重ね（footer-glass.js が --ftr-h を入れる）、終景の固定された写真の下の方に面が浮かぶ */
+.fed.fed--invert { background: transparent; position: relative; z-index: 3; margin-top: calc(-1 * var(--ftr-h, 0px)); padding: 0 calc(max(24px, 50vw - 680px) + 76px) 2.5vw; }   /* 左右は上に戻るボタン（右端 max(24px, 50vw − 680px)、52px）の外側 ＋ 24px の間（2026-10-26「ボタンがフッターに被らないように。左右をコンパクトに」） */   /* 吸着点は付けない（終わりで引っぱられてぎこちなかった。同日 2 回目） */
+/* 2026-10-25「フッターのところ、カクッと下に下がるのが変。スムーズに立ち現れるように」: 終景の吸着点（36svh）とページの終わりが近くなり、終わりで止まると吸着点へ戻されてフッターが下へ落ちた。
+   ページの終わり（フッターの下端）を吸着点にし、終景の吸着点は外す（終わりでも終景の写真は固定されたまま同じ姿なので、終わりに留まれば足りる） */
+#finale .fin__snap { scroll-snap-align: none; }
+/* 同日「フッターの半調の白、透明すぎる。添付（usestate v6 の Site information の面）のような白にテクスチャー＆白にする」:
+   参考の実測: 面は白（#fff）、その上に光の筋の動画を乗算 50% で重ねて、白に柔らかな斜めの灰の帯が流れて見える。動画は使わず、
+   ほぼ不透明の白（.94）に、斜めの柔らかな影の帯 2 本（ゆっくり 18s で行き来）と細かな粒を重ねる。文字は墨 */
+/* 同日（5 回目）「メタリックなグラデーションも参考サイトを忠実に再現。背景色のインタラクションも忠実に合わせる。参考 usestate v6」:
+   参考の実測: 面は純白（#fff）。その上に、光と影がゆっくり動く動画を乗算・不透明度 .5 で、面と背景の写真の両方へ重ねている（面の明るさは 192〜232 の無彩色、斜めの柔らかな帯）。
+   背景の写真はスクロールに合わせて上下に動く（-15% → 15%）。ここでは動画の代わりに footer-glass.js が光と影の層（.ftr-light、WebGL）を画面に重ね、
+   面は純白、写真はフッターが上がるにつれ少しだけ上へ動く。光の層が描けないときだけ、面に斜めの光と影のグラデーションを敷く */
+/* 現れ方（同日 2 回目「ふわっとスムーズに、高級感のある上品なインタラクションに」）: 面は 40px 下・0.985 倍・ぼけ 8px・透明から、1.6s かけて静かに浮かび上がる（ease-out-quint）。
+   中身（Contact → Careers → 索引 → 規約）は 0.45s 遅れて 0.09s ずつ、14px 下から 1.2s で。引くときは短く 0.5s */
+/* 2026-10-26「フッターの帯の色、透明にする。薄く透明性のある白い下地にしたい。背景の森がうっすら見えるくらい。繊細に」→ 同日「透明感がまだ変わっていない」→「もっと透明度あげる」→「透明度をもう少し濃く」: 白 72% → 42% → 22% → 34%、ぼかし 16 → 10 → 6 → 8px（木々がはっきり透ける。文字の対比は実測で確かめる） */
+.fed .fed__in { position: relative; border-radius: 15px; color: #14161d; background: rgba(255, 255, 255, 0.34); -webkit-backdrop-filter: blur(8px) saturate(1.05); backdrop-filter: blur(8px) saturate(1.05);
+  opacity: 0; transform: translateY(40px) scale(0.985); transform-origin: 50% 100%;
+  transition: opacity 0.5s ease, transform 0.5s ease; will-change: transform, opacity; }   /* 出るときのぼけ（filter）はやめた: 後ろのぼかしと重なって、始まる瞬間にこまが落ちた（2026-10-26） */
+.fed.is-shown .fed__in { opacity: 1; transform: none;
+  transition: opacity 1.4s cubic-bezier(0.22, 1, 0.36, 1), transform 1.6s cubic-bezier(0.22, 1, 0.36, 1); }
+.fed .fed__cta--1, .fed .fed__cta--2, .fed .fed__nav, .fed .fed__bottom { opacity: 0; transform: translateY(14px); transition: opacity 0.4s ease, transform 0.4s ease; }
+.fed.is-shown .fed__cta--1, .fed.is-shown .fed__cta--2, .fed.is-shown .fed__nav, .fed.is-shown .fed__bottom { opacity: 1; transform: none; transition: opacity 1.1s cubic-bezier(0.22, 1, 0.36, 1) var(--fd), transform 1.2s cubic-bezier(0.22, 1, 0.36, 1) var(--fd); }
+.fed .fed__cta--1 { --fd: 0.45s; } .fed .fed__cta--2 { --fd: 0.54s; } .fed .fed__nav { --fd: 0.63s; } .fed .fed__bottom { --fd: 0.72s; }
+html.no-ftr-light .fed .fed__in {
+  background-color: rgba(255, 255, 255, 0.34);
+  background-image: linear-gradient(122deg, rgba(255, 255, 255, 0) 6%, rgba(255, 255, 255, 0.55) 24%, rgba(255, 255, 255, 0) 42%, rgba(0, 0, 0, 0) 52%, rgba(0, 0, 0, 0.06) 70%, rgba(0, 0, 0, 0) 88%);
+  background-size: 180% 100%; animation: fedSheen 18s ease-in-out infinite alternate; }
+@keyframes fedSheen { to { background-position: 100% 0; } }
+/* 光と影の層: 画面いっぱい、乗算 .5。終景が画面に入っているあいだだけ（1.2s で出入り）。ヘッダー（z 50）・上に戻るボタン（z 40）より下 */
+.ftr-light { position: fixed; inset: 0; z-index: 4; width: 100%; height: 100%; pointer-events: none; mix-blend-mode: multiply; opacity: 0; transition: opacity 1.2s ease;
+  -webkit-mask-image: linear-gradient(180deg, transparent 0%, transparent 52%, #000 78%); mask-image: linear-gradient(180deg, transparent 0%, transparent 52%, #000 78%); }   /* 2026-10-26: 画面全体に掛けると空まで灰色に沈んだ（空の白を約 12% 落としていた）。フッターのある下の方だけに */
+.ftr-light.is-on { opacity: 0.5; }
+/* 写真のゆっくりした動き（参考の背景の上下）: フッターが上がるあいだ、写真が少し上へ（1.05 倍に広げた余白の中で） */
+#finale .fin__vid { transform: scale(1.05) translateY(calc(var(--fpp, 0) * -2.2%)); transition: transform 0.2s linear; }
+/* 反転の面のトークンを、白い面の上の墨の文字に置き換える。面の中の余白は参考（1600 幅で 上 70・左右 40〜45・下 40） */
+.fed.fed--invert .fed__in { --cds-text: #0e1016; --cds-text-body: rgba(14, 16, 22, 0.92); --cds-text-secondary: rgba(14, 16, 22, 0.7); --cds-rule: rgba(14, 16, 22, 0.2); --cds-ink: #14161d; --cds-on-ink: #fff; --cds-accent: #14161d;
+  color: var(--cds-text-body); max-width: none; margin: 0; padding: clamp(28px, 2.6vw, 40px) clamp(22px, 2.8vw, 45px) clamp(20px, 1.8vw, 28px); }
+/* 小ぶりに（依頼側「小ぶりの帯」）: 出口の語を 56 → 38 / 32 → 24、段の間を詰め、面が写真の下の暗い木々の上に収まるように */
+.fed.fed--invert .fed__cta--1 { font-size: clamp(28px, 2.6vw, 38px); padding-bottom: 14px; }
+.fed.fed--invert .fed__cta--2 { font-size: clamp(20px, 1.65vw, 24px); }
+.fed.fed--invert .fed__exits { gap: 18px; }
+.fed.fed--invert .fed__grid { padding-bottom: 28px; }
+.fed.fed--invert .fed__side { gap: 32px; }
+.fed.fed--invert .fed__bottom { padding-top: 18px; padding-right: 0; }   /* © の右端を索引の Contact の右端にそろえる（2026-10-26「© Piece.ai の位置が中途半端。右に寄せて Contact と文末でそろえる」。元の 88px は面の中にあったボタンのための余白） */
+@media (max-width: 767px) { .fed.fed--invert { padding: 0 12px 12px; } }
+.is-static .fed .fed__in, .is-static .fed .fed__cta--1, .is-static .fed .fed__cta--2, .is-static .fed .fed__nav, .is-static .fed .fed__bottom { opacity: 1; transform: none; filter: none; animation: none; transition: none; }
+.is-static .ftr-light { display: none; }
+@media (prefers-reduced-motion: reduce) { .fed .fed__in, .fed .fed__cta--1, .fed .fed__cta--2, .fed .fed__nav, .fed .fed__bottom { opacity: 1; transform: none; filter: none; animation: none; transition: none; } #finale .fin__vid { transform: scale(1.05); } }
+
+/* 上に戻るボタン: 52px の円、すりガラス（ai-model の面と同じ地とぼかし）、白い矢印 */
+/* 同日「明るい写真の上に乗るときは背景をダークグレーに」: 地はダークグレーのすりガラス 1 つに（明るい写真の上ではダークグレー、暗い面の上では静かな灰の円） */
+/* 2026-10-26「丸のボタンは背景によって色が変わる感じが良い。背景の色に影響を受ける」: 濃い地をやめ、後ろを強くぼかした薄い灰の面に（見える色の 7 割は後ろの色）。
+   細い白の輪で縁を保つ（同日「外側の線はなくす」→「線戻す」で元に）。地の濃さは 45%、矢印には細い暗い縁取り */
+a.to-top, a.to-top.on-dark, html:has(link[href*="pci-design-light"]) a.to-top, html:has(link[href*="pci-design-light"]) a.to-top.on-dark {
+  width: 52px; height: 52px; border-radius: 50%; border: 0; color: #fff; background: rgba(40, 44, 56, 0.45); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.3);
+  -webkit-backdrop-filter: blur(18px) saturate(1.3); backdrop-filter: blur(18px) saturate(1.3); }
+.to-top .to-top__win, .to-top .to-top__win svg { width: 16px; height: 16px; }
+.to-top .to-top__win svg { filter: drop-shadow(0 0 1.2px rgba(0, 0, 0, 0.55)) drop-shadow(0 1px 2px rgba(0, 0, 0, 0.35)); }   /* 明るい地の上でも矢印が読めるよう、細い暗い縁取り */
+
+/* 同日「このセクションに来たとき、すぐに Contact を見せず、LOVE & PEACE の文と背景の写真だけで綺麗に見せ、さらにスクロールすると今の形に」:
+   終景の固定の送りを PC 60svh → 140svh、SP 40svh → 110svh に延ばす。枠と文が開き切ってから（送りの頭）、フッターが下から上がり始めるまでに 1 画面ぶん写真と文だけの間ができる。
+   runtime の --p は送り全体の割合なので、枠・文・色の滲みの出方は --pk（--p × 元の送り ÷ 新しい送り の逆数）で前と同じ距離のまま */
+#finale .fin__travel { height: calc(100svh + 200svh); --pk: calc(var(--p, 0) * 3.3333); --q: clamp(0, calc(var(--pk) * 2), 1); }
+#finale .fin__copy { opacity: calc(clamp(0, (var(--pk) - 0.3) / 0.25, 1) * var(--cpf, 1)); }   /* --cpf: フッターの面が近づくと 1 → 0（footer-glass.js） */
+#finale .fin__tint { opacity: calc(clamp(0, calc((var(--pk) - 0.45) * 1000), 1) * var(--fin-tint-a)); }
+@media (max-width: 767px) { #finale .fin__travel { height: calc(100svh + 160svh); --pk: calc(var(--p, 0) * 4); } }   /* 2026-10-26「スクロールしても少し停滞する感じに。スクロール一定したら下に動く」: PC 140 → 200svh、SP 110 → 160svh */
+.is-static #finale .fin__copy { opacity: 1; }
+@media (prefers-reduced-motion: reduce) { #finale .fin__copy { opacity: 1; } }
+
+/* スマホ（2026-10-25「スマホ版でフッターの切り替えの動きがたつくので、スムーズに滑らかに」）:
+   画面いっぱいの乗算の層と写真の動きはやめ、面の現れ方は透明度と移動だけ（GPU の合成だけで動く。ぼけはかけない）。
+   面の光は面の中の 1 枚の層（斜めの光と影の帯）を横へゆっくり滑らせる（transform なので描き直しが要らない） */
+@media (max-width: 767px), (pointer: coarse) {
+  /* 同日 2 回目「Contact のフッターが現れるとき、スマホ版まだ挙動がスムーズでない」: スマホは現れる動きをやめ、面は最初から見えていてページと一緒にそのまま上がってくる
+     （慣性スクロールの最中に合図が遅れて届き、空いた所に面が後から浮かんで見えた。ネイティブのスクロールだけで動くのがいちばん滑らか） */
+  .fed .fed__in, .fed.is-shown .fed__in { filter: none !important; opacity: 1 !important; transform: none !important; transition: none !important; overflow: hidden; background: rgba(255, 255, 255, 0.42); }   /* スマホはぼかさず白 42%（森が透ける。ぼかしはスクロールが重くなる。同日「透明度をもう少し濃く」30 → 42%） */
+  .fed .fed__cta--1, .fed .fed__cta--2, .fed .fed__nav, .fed .fed__bottom,
+  .fed.is-shown .fed__cta--1, .fed.is-shown .fed__cta--2, .fed.is-shown .fed__nav, .fed.is-shown .fed__bottom { opacity: 1 !important; transform: none !important; transition: none !important; }
+  .fed .fed__in::before { content: ""; position: absolute; top: 0; bottom: 0; left: -60%; width: 220%; pointer-events: none; z-index: 0;
+    background: linear-gradient(112deg, rgba(255, 255, 255, 0) 8%, rgba(255, 255, 255, 0.28) 24%, rgba(255, 255, 255, 0) 40%, rgba(0, 0, 0, 0) 50%, rgba(0, 0, 0, 0.04) 64%, rgba(0, 0, 0, 0) 78%, rgba(255, 255, 255, 0.16) 90%, rgba(255, 255, 255, 0) 100%);
+    transform: translate3d(-12%, 0, 0); animation: fedSlide 16s ease-in-out infinite alternate; will-change: transform; }
+  .fed .fed__in > * { position: relative; z-index: 1; }
+  #finale .fin__vid { transform: none; transition: none; }
+  /* 固定の舞台は大きい方の画面の高さ（lvh）に: iPhone でアドレスバーが縮んだとき、100svh の舞台の下に暗い帯が出てフッターの上端がそこへ先に入り、段差に見えた */
+  #finale .fin__sticky { height: 100lvh; }
+  #finale.fin--h100 { --fin-h: 100lvh; }
+}
+@keyframes fedSlide { to { transform: translate3d(12%, 0, 0); } }
+/* 出口は Contact だけ（同日「Contact → の下の Careers → をなくして、フッターの高さを低く」。project.json の cta2 を空に）。下線の下の余白も詰める */
+.fed.fed--invert .fed__cta--1 { padding-bottom: 10px; }
+/* 高さをもう少し抑える（同日「フッター、もう気持ち高さ抑えたい」→ 同日「抑えすぎなので、気持ちだけ前に戻す。中間くらい」）: 段の間を、詰める前と詰めた後の中間に。
+   PC 面の上下の余白 40/28 → 35/25、索引の段 12 → 10 */
+.fed.fed--invert .fed__in { padding-top: clamp(25px, 2.35vw, 35px); padding-bottom: clamp(18px, 1.65vw, 25px); }
+.fed.fed--invert .fed__grid { padding-bottom: 24px; }
+.fed.fed--invert .fed__nav { row-gap: 10px; }
+.fed.fed--invert .fed__bottom { padding-top: 16px; }
+@media (max-width: 960px) { .fed.fed--invert .fed__grid { gap: 35px; } .fed.fed--invert .fed__side { gap: 26px; } }
+/* SP の森とフッター（依頼側 2026-11-08「SP のとき、森の上にフッターが乗ってほとんど見えない。森を上に上げて、写真を自然に伸ばしつつ、フッターも天地をコンパクトに」）:
+   実測（390×844）: 森の稜線は画面の 63%、フッターの上端は 59%（高さ 330）で、森は全部フッターの下だった。
+   写真（SP の縦の動画・ポスター）は上にはみ出す高さ 150%（最初 135%）にして、稜線を 63% → 44% へ上げる（拡大は縦横そのままなので自然に伸びる。結びの語の下端は 42% で、まだ空の中）。
+   フッターは面の上下の余白 28/20 → 22/16、出口と索引の間 48 → 28、索引の下 24 → 18、規約の上 16 → 12 で、高さ 330 → 約 290。上端は 64% あたりになり、50〜64% に森が見える */
+@media (max-width: 767px) {
+  #finale .fin__vid { top: -50%; height: 150%; }   /* 同日「まだ森にフッターが重なりすぎ」: 135% → 150%。稜線 50% → 44%。結びの語は visual-finale.css で 24% の高さへ */
+  .fed.fed--invert .fed__in { padding: 22px 20px 16px; }
+  .fed.fed--invert .fed__grid { gap: 28px; padding-bottom: 18px; }
+  .fed.fed--invert .fed__nav { gap: 2px 22px; }
+  .fed.fed--invert .fed__bottom { gap: 6px; padding-top: 12px; }
+}

@@ -1,0 +1,279 @@
+/* ============================================================
+   Concerto Library — base.css（サイト用パーツの基礎）
+   ------------------------------------------------------------
+   ① これは何か: Library のパーツ（セクション・部品）が共通で使う基礎。
+      リセット、トークンの既定値（= スタイルセット「Editorial Sporty」）、
+      カンバス（.wrap）、型スケール、ボタン・リンク・章ラベル・カードの 1 形、
+      出現（reveal）の状態、reduced-motion、レスポンシブの共通規則。
+   ② なぜここにあるか: 「パズルのように組み合わせても整う」ために、章の余白・
+      見出しの強弱・コンテンツ幅・背景の切り替え・画像比率・SP の積み方を
+      パーツ側ではなくここで 1 回だけ決める（brief §6）。
+   ③ 前提: 値の出典は Routine FIT GYM v20（2026-10-12 時点の本番 site.css）。
+      参考サイトの実測は ConcertoDesignSystem/review/references/measured/。
+      スタイルセット（library/styles/*.css）は :root の --cds-* だけを上書きする。
+   ④ 命名: サイト用トークンは --cds-*（concerto-design-site）。product UI の
+      --concerto-* とは別系統（混ぜない）。クラスはパーツ共通語彙（.wrap / .sec /
+      .btn / .link / .eyebrow / .h2 / .cards …）。
+   ============================================================ */
+
+/* ---------- 1. トークン（既定 = Editorial Sporty） ---------- */
+:root {
+  /* 色: 白地・藍黒・淡い面・有彩色 1 色（SKIMS / Alo 実測 j-skims.md, k-aloyoga.md） */
+  --cds-bg: #ffffff;
+  --cds-bg-soft: #f7f4f0;
+  --cds-text: #0a0a14;
+  --cds-text-body: #0a0a14;
+  --cds-text-secondary: rgba(10, 10, 20, 0.56);
+  --cds-rule: #e8e5df;
+  --cds-ink: #0a0a14;
+  --cds-on-ink: #ffffff;
+  --cds-accent: #986b58;
+  --cds-accent-0: rgba(152, 107, 88, 0);
+
+  /* 書体: 欧文 Chillax / 和文 秀英角ゴシック銀 → Noto Sans JP（holon-inc.jp 実測 m-holon.md） */
+  --cds-font: "Chillax", "dnp-shuei-gothic-gin-std", "Noto Sans JP", "Hiragino Sans", sans-serif;
+  --cds-font-en: "Chillax", sans-serif;
+  --cds-weight-body: 400;
+  --cds-weight-head: 500;
+  --cds-weight-strong: 600;
+  --cds-track-head: -0.02em;     /* 見出しは詰め */
+  --cds-track-label: 0.08em;     /* ラベル・ボタンは開き */
+
+  /* 動き: 署名イージング 1 本と尺 5 段（tech.garage 実測 f-tech-garage-detail.md） */
+  --cds-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --cds-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --cds-ease-cubic: cubic-bezier(0.215, 0.61, 0.355, 1);
+  --cds-dur-micro: 0.3s;
+  --cds-dur-hover: 0.8s;
+  --cds-dur-reveal: 1.4s;
+  --cds-dur-fade: 0.8s;
+  --cds-delay-reveal: 0.2s;
+
+  /* 余白・形: 30 の倍数、角丸 4、影なし */
+  --cds-g: 30px;
+  --cds-sec-y: 120px;
+  --cds-blk: 60px;
+  --cds-col-gap: 75px;
+  --cds-r: 4px;
+  --cds-r-btn: 2px;
+  --cds-shadow-hover: 0 8px 40px rgba(10, 10, 20, 0.1);
+  --cds-header-h: 60px;
+  --cds-header-top: 30px;
+  --cds-wrap: 1440px;
+  --cds-content: 1172px;
+  --cds-gutter: clamp(20px, 6.4vw, 92px);
+
+  /* 章ラベルの光（holon 実測）。スタイルセットで帯の色を替えられる */
+  --cds-glint: linear-gradient(90deg, var(--cds-text) 0%, #1a2c45 38.98%, #3d4a5d 41.01%, #677582 42.77%, #b2c3cc 44.51%, #dfeaee 46.04%, #fbfaf8 47.48%, #fce2d4 49.14%, #e5b299 51.53%, #a96f57 54.28%, #8b6656 56.29%, #1b3847 58.88%, var(--cds-text) 100%);
+}
+/* 暗面の章: 章の内側だけ意味トークンを反転する */
+.sec--dark, .on-dark-tokens {
+  --cds-bg: #111216;
+  --cds-bg-soft: #1b1c21;
+  --cds-text: #fafafa;
+  --cds-text-body: rgba(250, 250, 250, 0.8);
+  --cds-text-secondary: rgba(250, 250, 250, 0.72);
+  --cds-rule: rgba(250, 250, 250, 0.2);
+  --cds-ink: #ffffff;
+  --cds-on-ink: #0a0a14;
+  background: var(--cds-bg);
+  color: var(--cds-text-body);
+}
+
+/* ---------- 2. ベース ---------- */
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0; background: var(--cds-bg); color: var(--cds-text-body);
+  font-family: var(--cds-font); font-weight: var(--cds-weight-body); font-size: 16px; line-height: 1.8; letter-spacing: 0;
+  text-wrap: pretty; -webkit-font-smoothing: antialiased; overflow-x: hidden;
+}
+img { display: block; max-width: 100%; height: auto; }
+a { color: inherit; text-decoration: none; }
+ul, ol, dl { margin: 0; padding: 0; list-style: none; }
+h1, h2, h3, h4, p, dd, dt, figure, blockquote, address { margin: 0; }
+address { font-style: normal; }
+[id] { scroll-margin-top: calc(var(--cds-header-top) + var(--cds-header-h) + var(--cds-g)); }
+a:focus-visible, button:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+a, button { touch-action: manipulation; }
+.skip { position: absolute; left: 16px; top: -200px; z-index: 100; padding: 12px 16px; border-radius: var(--cds-r); background: var(--cds-ink); color: var(--cds-on-ink); font-size: 14px; font-weight: 500; }
+.skip:focus { top: 16px; }
+
+/* カンバス: 1440 基準、ガター 6.4vw、内側 1172 */
+.wrap { max-width: var(--cds-wrap); margin: 0 auto; padding-inline: var(--cds-gutter); }
+.wrap > * { max-width: var(--cds-content); margin-inline: auto; }
+.wrap--narrow > * { max-width: 760px; }
+
+/* 章: 上下 120、背景の切り替えは .sec--soft / .sec--dark の 2 段だけ */
+.sec { padding: var(--cds-sec-y) 0; background: var(--cds-bg); color: var(--cds-text-body); }
+.sec--soft { background: var(--cds-bg-soft); }
+.sec--tight { padding: var(--cds-blk) 0; }
+.sec--last { padding-bottom: 150px; }
+.sec__head { text-align: center; margin-bottom: var(--cds-blk); }
+.sec__head--left { text-align: left; }
+.sec__head .eyebrow { margin-bottom: 12px; }
+.sec__head .eyebrow--glint { margin-bottom: 8px; }
+
+/* ---------- 3. 型 ---------- */
+.eyebrow { display: inline-block; font-weight: 500; font-size: 13px; line-height: 1.5; letter-spacing: var(--cds-track-label); text-transform: uppercase; color: var(--cds-text); }
+.h1 { font-weight: var(--cds-weight-head); font-size: clamp(36px, 4.4444vw, 64px); line-height: 1.35; letter-spacing: var(--cds-track-head); color: var(--cds-text); font-feature-settings: "palt"; }
+.h2 { font-weight: var(--cds-weight-head); font-size: clamp(28px, 3.0556vw, 44px); line-height: 1.4; letter-spacing: -0.01em; color: var(--cds-text); font-feature-settings: "palt"; word-break: auto-phrase; }
+.h3 { font-weight: var(--cds-weight-head); font-size: clamp(18px, 1.3889vw, 20px); line-height: 1.5; color: var(--cds-text); font-feature-settings: "palt"; word-break: auto-phrase; }
+.h3__sub { font-size: 15px; font-weight: 400; color: var(--cds-text-body); margin-left: 8px; }
+.lead { font-size: clamp(18px, 1.3889vw, 20px); line-height: 1.8; color: var(--cds-text); font-feature-settings: "palt"; word-break: auto-phrase; }
+.body p + p { margin-top: 1.2em; }
+.note { font-size: 15px; line-height: 1.8; color: var(--cds-text-body); }
+.num { font-weight: 500; font-variant-numeric: tabular-nums; }
+.nowrap { white-space: nowrap; }
+.en { font-family: var(--cds-font-en); }
+.line-reveal .line { display: block; }
+
+/* 章ラベルの光（holon-inc.jp を移植。1.43 / 1.73 / .983 / 1.53s(+.39)、ease は実測進行に当てた値） */
+.eyebrow--glint {
+  --hz-ease: cubic-bezier(0.5, 0.15, 0, 0.95);
+  position: relative; display: inline-block;
+  font-weight: var(--cds-weight-strong); font-size: clamp(22px, 2.2222vw, 32px); line-height: 1.6; letter-spacing: var(--cds-track-label); text-transform: uppercase;
+  color: transparent; background-image: var(--cds-glint);
+  background-size: 260% auto; background-position: 100% 0; background-repeat: no-repeat;
+  -webkit-background-clip: text; background-clip: text;
+}
+.is-js .eyebrow.eyebrow--glint[data-reveal] { clip-path: inset(0 100% 0 0); opacity: 0; transform: translateX(20px); transition: none; }
+.is-js .eyebrow.eyebrow--glint[data-reveal].is-inview { animation: hzClip 1.43s var(--hz-ease) both, hzX 1.73s var(--hz-ease) both, hzFade 0.983s var(--hz-ease) both, hzBand 1.53s var(--hz-ease) 0.39s both; }
+@keyframes hzClip { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+@keyframes hzX { from { transform: translateX(20px); } to { transform: none; } }
+@keyframes hzFade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes hzBand { from { background-position: 100% 0; } to { background-position: 0% 0; } }
+.is-static .eyebrow--glint { clip-path: none; opacity: 1; transform: none; animation: none; background-position: 0% 0; }
+
+/* ---------- 4. ボタン（SKIMS primary / secondary）＋ 1 字ロール（garage） ---------- */
+.btn {
+  --ease-g: cubic-bezier(0.24, 0.12, 0.09, 1);
+  position: relative; display: inline-flex; align-items: center; justify-content: center;
+  min-height: 52px; padding: 0 32px; border-radius: var(--cds-r-btn); border: 0; background: none; cursor: pointer;
+  font-family: inherit; font-size: 15px; font-weight: var(--cds-weight-strong); letter-spacing: 0.06em; line-height: 1.2; color: var(--cds-on-ink);
+  white-space: nowrap; isolation: isolate; transition: color 0.15s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.btn::after { content: ""; position: absolute; inset: 0; z-index: 1; border-radius: var(--cds-r-btn); background: var(--cds-ink); border: 1px solid var(--cds-ink); transition: background-color 0.15s cubic-bezier(0.4, 0, 0.2, 1), border-color 0.15s cubic-bezier(0.4, 0, 0.2, 1); }
+.btn .t { position: relative; z-index: 2; display: block; height: 1.2em; overflow: hidden; }
+.btn .t > span { display: block; transition: transform 0.4s var(--ease-g); }
+.btn .t:not(.is-split)::after { content: attr(data-text); position: absolute; left: 0; top: 100%; display: block; transition: transform 0.4s var(--ease-g); }
+.btn .t.is-split > span { display: flex; }
+.btn .t.is-split > span + span { position: absolute; left: 0; top: 100%; width: 100%; }
+.btn .ch { display: inline-block; white-space: pre; transition: transform 0.4s var(--ease-g); transition-delay: calc(var(--i) * 7.5ms); }
+.btn--s { min-height: 40px; padding: 0 20px; font-size: 13px; }
+.btn--l { min-height: 56px; padding: 0 36px; font-size: 16px; min-width: 240px; }
+.btn--ghost { color: var(--cds-ink); }
+.btn--ghost::after { background: var(--cds-bg); }
+.btn--white { color: #0a0a14; }   /* 白い面の上は常に暗い文字（--cds-ink は暗面のセットで白になり、文字が消えていた） */
+.btn--white::after { background: #fff; border-color: #fff; }
+.btn--outline-white { color: #fff; }
+.btn--outline-white::after { background: transparent; border-color: rgba(255, 255, 255, 0.8); }
+@media (hover: hover) {
+  .btn:hover { color: #fff; }
+  .btn:hover::after { background: var(--cds-accent); border-color: var(--cds-accent); }
+  .btn:hover .t:not(.is-split) > span, .btn:hover .t:not(.is-split)::after, .btn:hover .ch { transform: translateY(-100%); }
+}
+.btn:active { transform: scale(0.98); transition: transform 0.09s; }
+.btn:focus-visible { outline: 2px solid var(--cds-text); outline-offset: 3px; }
+.btn[aria-disabled="true"], .btn:disabled { opacity: 0.4; pointer-events: none; }
+.btn[aria-busy="true"] .t { visibility: hidden; }
+.btn[aria-busy="true"]::before { content: ""; position: absolute; z-index: 3; width: 16px; height: 16px; border-radius: 50%; border: 2px solid currentColor; border-right-color: transparent; animation: cdsSpin 0.8s linear infinite; }
+@keyframes cdsSpin { to { transform: rotate(360deg); } }
+.btn-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; }
+
+/* テキストリンク（Cuolega 採用 WF の .tlink: 丸＋↗、2 枚の矢印が入れ替わる） */
+.link { display: inline-flex; align-items: center; gap: 8px; padding: 12px 0; margin: -12px 0; font-size: 16px; font-weight: 500; letter-spacing: 0.1em; line-height: 1; white-space: nowrap; color: var(--cds-ink); transition: color 0.2s cubic-bezier(0.4, 0, 0.2, 1); }
+.link .circ { position: relative; flex: none; width: 20px; height: 20px; border-radius: 50%; overflow: hidden; background: var(--cds-ink); color: var(--cds-on-ink); transition: background-color 0.2s cubic-bezier(0.4, 0, 0.2, 1); }
+.link .circ svg { position: absolute; inset: 0; margin: auto; width: 6.51px; height: 6px; transition: transform 0.8s var(--cds-ease-out); }
+.link .circ svg + svg { transform: translate(-16px, 16px); }
+@media (hover: hover) {
+  .link:hover .circ svg { transform: translate(16px, -16px); transition-duration: 0.45s; }
+  .link:hover .circ svg + svg { transform: translate(0, 0); transition-duration: 0.45s; }
+  .link:hover { color: var(--cds-accent); }
+  .link:hover .circ { background: var(--cds-accent); color: #fff; }
+}
+.link:focus-visible { outline: 2px solid var(--cds-text); outline-offset: 3px; }
+
+/* ---------- 5. 並列ブロック（カード）: 淡い面・角丸 4・影なし・hover なし ---------- */
+.cards { display: grid; gap: 12px; }
+.cards > * { position: relative; padding: 32px 32px 36px; background: var(--cds-bg-soft); border-radius: var(--cds-r); }
+.cards--2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.cards--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.cards--4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.cards .h3 + p { margin-top: 24px; font-size: 15px; }
+.sec--soft .cards > * { background: var(--cds-bg); }
+/* 押せるカード（garage: 面だけ scale 1.02 ＋ 影） */
+.cards--hover > * { transition: transform 0.5s cubic-bezier(0.18, 0.06, 0.23, 1), box-shadow 0.5s cubic-bezier(0.18, 0.06, 0.23, 1); }
+@media (hover: hover) { .cards--hover > *:hover { transform: scale(1.02); box-shadow: var(--cds-shadow-hover); transition-duration: 0.3s; } }
+
+/* 2 カラム（文 1.2fr : 写真 1fr、列間 75） */
+.two { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: var(--cds-col-gap); align-items: center; }
+.two--rev { grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); }
+.two--rev .two__text { order: 2; }
+.two--rev .two__media { order: 1; }
+.two__text .body { max-width: 34em; }
+.two__media { aspect-ratio: 720 / 1000; overflow: hidden; border-radius: var(--cds-r); background: var(--cds-bg-soft); }
+.two__media--wide { aspect-ratio: 4 / 3; }
+.two__media--square { aspect-ratio: 1; }
+.two__media img, .two__media video { display: block; width: 100%; height: 100%; object-fit: cover; }
+.media-grade { filter: contrast(1.08); }
+
+/* ---------- 6. 出現（rolladex / tech.garage） ---------- */
+[data-reveal="mask"] { position: relative; }
+.is-js [data-reveal="mask"] > img, .is-js [data-reveal="mask"] > video { opacity: 0; transform: scale(1.05); transition: opacity 1.8s var(--cds-ease-cubic), transform 1.8s var(--cds-ease-cubic); }
+.is-js [data-reveal="mask"].is-inview > img, .is-js [data-reveal="mask"].is-inview > video { opacity: 1; transform: none; }
+.is-js .line-reveal .line { overflow: hidden; }
+.is-js .line-reveal .line > span { display: block; transform: translate3d(0, 100%, 0); opacity: 0; transition: transform 0.7s var(--cds-ease-cubic), opacity 0.7s var(--cds-ease-cubic); }
+.is-js .line-reveal .line:nth-child(2) > span { transition-delay: 0.2s; }
+.is-js .line-reveal .line:nth-child(3) > span { transition-delay: 0.4s; }
+.is-js .line-reveal.is-inview .line > span { transform: none; opacity: 1; }
+/* せり上がり（tech.garage: 1.4s / .8s、遅れ .2s、stagger .05s）。[data-reveal="up"] だけに掛ける */
+.is-js [data-reveal="up"] { opacity: 0; transform: translateY(24px); transition: opacity var(--cds-dur-fade) var(--cds-ease) calc(var(--cds-delay-reveal) + var(--i, 0) * 0.05s), transform var(--cds-dur-reveal) var(--cds-ease) calc(var(--cds-delay-reveal) + var(--i, 0) * 0.05s); }
+.is-js [data-reveal="up"].is-inview { opacity: 1; transform: none; }
+.is-static [data-reveal="mask"] > img, .is-static [data-reveal="mask"] > video, .is-static .line-reveal .line > span, .is-static [data-reveal="up"] { opacity: 1 !important; transform: none !important; }
+/* カーソル追従（rolladex lookbook）。JS が --fx / --fy / --fs を書く */
+@media (hover: hover) and (min-width: 768px) {
+  [data-follow] { --fx: 0px; --fy: 0px; --fs: 1; }
+  [data-follow] > img, [data-follow] > video, [data-follow] [data-reveal="mask"] > video, [data-follow] [data-reveal="mask"] > img { transition: transform 0.8s var(--cds-ease-cubic), opacity 1.8s var(--cds-ease-cubic); }
+  [data-follow].is-inview > img, [data-follow].is-inview > video, [data-follow] [data-reveal="mask"].is-inview > video, [data-follow] [data-reveal="mask"].is-inview > img { transform: translate(var(--fx), var(--fy)) scale(var(--fs)); }
+}
+
+/* ---------- 7. reduced-motion ---------- */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+  .is-js .eyebrow--glint, .is-js .eyebrow--glint.is-inview { animation: none; clip-path: none; opacity: 1; transform: none; background-position: 0% 0; }
+  .is-js [data-reveal="mask"] > img, .is-js [data-reveal="mask"] > video, .is-js .line-reveal .line > span, .is-js [data-reveal="up"] { opacity: 1; transform: none; }
+}
+
+/* ---------- 8b. 2 言語（「日本語 || English」） ---------- */
+/* 和文はゼロ幅スペース（文節の境界。library/text/phrase.js）でだけ折り返す。長すぎる文節は anywhere で逃がす */
+.l-ja, .ph { word-break: keep-all; overflow-wrap: anywhere; line-break: strict; }
+/* パーツの文言「日本語 || English」は _util.js の bi() で .l-ja / .l-en の 2 つの span になる。
+   html[data-lang="en"] のときだけ英語を見せ、属性が無いときは日本語（JS が死んでも日本語は見える）。
+   切り替えは runtime/motion.js の [data-lang-btn]（LEARNED-RULES §9: 「JP  EN」の 2 語だけ、切り替えるのは本文と説明だけ） */
+html[data-lang="en"] .l-ja { display: none !important; }
+html:not([data-lang="en"]) .l-en { display: none !important; }
+
+/* ---------- 8. レスポンシブ（共通: 列の畳み方・余白） ---------- */
+@media (max-width: 1100px) {
+  .two { gap: 56px; }
+  .cards--4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .cards > * { padding: 28px 26px 32px; }
+}
+@media (max-width: 960px) {
+  .two, .two--rev { grid-template-columns: 1fr; gap: 40px; }
+  .two--rev .two__text { order: 1; }
+  .two--rev .two__media { order: 2; }
+  .two__media { aspect-ratio: 4 / 3; }
+  .cards--3 { grid-template-columns: 1fr; }
+}
+@media (max-width: 767px) {
+  :root { --cds-sec-y: 90px; --cds-blk: 40px; --cds-header-h: 52px; --cds-header-top: 16px; --cds-g: 20px; }
+  .sec--last { padding-bottom: 100px; }
+  .cards--2, .cards--3, .cards--4 { grid-template-columns: 1fr; }
+  .cards > * { padding: 24px 20px 28px; }
+  .h3__sub { display: block; margin: 4px 0 0; }
+  .btn-row .btn { width: 100%; }
+  .lead { font-size: 17px; }
+}

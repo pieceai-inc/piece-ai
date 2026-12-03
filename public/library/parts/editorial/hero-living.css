@@ -1,0 +1,32 @@
+/* hero-living — FV の「生きている写真」（hero-living-editorial / hero-living-gl.js）。見出し・文・並びは hero-statement-editorial.css のまま。
+   面（.hst__stage）は hero の .hst--scenes の規則で 1.08 倍・カーソルの逆へ平行移動・幕（.hst__shade）。ここは canvas と静止画の重ね方だけ */
+.hst--living .hst__stage { background: #141a22; transform: translate3d(calc(var(--px, 0) * -1.4%), calc(var(--py, 0) * -0.4%), 0) scale(1.08); }   /* 縦の動きはシェーダのカメラの傾きが受け持つので、面の上下の平行移動は小さく */
+.hst__still { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; filter: saturate(0.7) contrast(0.95); }   /* WebGL が描くまで・描けない端末の静止画（色はシェーダの色味に近づける） */
+.hst__gl { position: absolute; inset: 0; display: block; width: 100%; height: 100%; opacity: 0; transition: opacity 1.4s var(--cds-ease); }
+.hst__stage.is-gl .hst__gl { opacity: 1; }
+.hst__stage.is-nogl .hst__gl { display: none; }
+/* 幕: 文字のある左を濃く、光のある右は薄く（全面を同じ濃さで落とすと光の筋と逆光が沈んだ。2026-10-24）。「写真が暗すぎる」（同日）で全体に薄くし、文字の後ろはシェーダの局所の減光に任せる */
+.hst--living .hst__shade { background: linear-gradient(90deg, rgba(10, 10, 20, 0.4) 0%, rgba(10, 10, 20, 0.2) 48%, rgba(10, 10, 20, 0.02) 100%), linear-gradient(180deg, rgba(10, 10, 20, 0.72) 0%, rgba(10, 10, 20, 0.5) 6%, rgba(10, 10, 20, 0.2) 12%, rgba(10, 10, 20, 0) 26%, rgba(10, 10, 20, 0) 66%, rgba(10, 10, 20, 0.36) 100%); }   /* 上の帯はヘッダーの文字のため（アルプスの明るい雲の上で JP が 1.3:1、0.5 の帯でも 2.4〜3.7:1 だった） */
+/* 1100 以下（見出しと文が下に縦積み・幅いっぱい）: 幕は下ほど濃く（左右の差では右の湖面が明るく残り、SP で 3.1:1 だった。2026-10-24） */
+@media (max-width: 1100px) {
+  .hst--living .hst__shade { background: linear-gradient(180deg, rgba(10, 10, 20, 0.72) 0%, rgba(10, 10, 20, 0.5) 6%, rgba(10, 10, 20, 0.2) 12%, rgba(10, 10, 20, 0) 26%, rgba(10, 10, 20, 0.22) 52%, rgba(10, 10, 20, 0.62) 100%); }
+}
+/* キッカー（15px）は写真の上では白 100% に（82% では一本木の湖面の上で 4.0:1。100% で 4.5:1 以上） */
+.hst--living .hst__kicker { color: var(--cds-text); }
+
+/* 最初の出方（参考 weareuprising.com/oropress の実測）: 0〜0.9s 中央の細い縦線（高さ 34vh・1px）が伸びながら白くなる → 0.9〜1.3s 留まる → 1.3〜1.8s 中央へ縮む → 2.0s で幕が明ける（0.35s）。
+   幕が明けると景色がそのまま現れ（白く光ってから暗く落ち着く出方は「不要」2026-10-24 でやめた）、文字はそのあと（3.0s〜）。2026-10-24「最初の絵が出るときの感じも真似する」 */
+.hst-intro { position: fixed; inset: 0; z-index: 300; display: grid; place-items: center; background: #0a0a14; pointer-events: none; animation: hstIntroOut 0.35s ease 2s both; }
+.hst-intro__line { display: block; width: 1px; height: 34vh; background: #fcfbf8; transform: scaleY(0); opacity: 0.15; animation: hstIntroLine 2s cubic-bezier(0.66, 0, 0.34, 1) both; }
+/* 縮みは 1 区間で（2026-10-26「最初のスプラッシュ、縦棒が短くなったとき一瞬途中で止まらず、スムーズに。もたつかない」）:
+   65% → 90%（5% の長さ）→ 100% と 2 区間に分けていたため、区間ごとのイージングで 5% の所で一度ほぼ止まっていた。
+   伸びきって少し保ったあと（45〜62%）、0 まで一息に、加速しながら縮む（ease-in） */
+@keyframes hstIntroLine { 0% { transform: scaleY(0); opacity: 0.15; } 45% { transform: scaleY(1); opacity: 1; } 62% { transform: scaleY(1); opacity: 1; animation-timing-function: cubic-bezier(0.55, 0, 0.8, 0.4); } 100% { transform: scaleY(0); opacity: 0.85; } }
+@keyframes hstIntroOut { to { opacity: 0; visibility: hidden; } }
+html.hst-intro-skip .hst-intro, .is-static .hst-intro { display: none; }
+/* 幕が明けてから文字を出す（通常の段取り 0.8s / 1.0s / 2.0s を 2.2s 遅らせる） */
+html:not(.hst-intro-skip) .is-js .hst--living .hst__kicker, html:not(.hst-intro-skip).is-js .hst--living .hst__kicker { animation-delay: 3s; }
+html:not(.hst-intro-skip).is-js .hst--living .hst__title .line__in { animation-delay: calc(3.2s + var(--i, 0) * 0.2s); }
+html:not(.hst-intro-skip).is-js .hst--living .hst__lead { animation-delay: 4.2s; }
+html:not(.hst-intro-skip).is-js .hst--living .hst__stage { animation-delay: 1.8s; animation-duration: 0.6s; }
+@media (prefers-reduced-motion: reduce) { .hst-intro { display: none; } }

@@ -1,0 +1,4 @@
+/* pfs-fill — About の本文の、上から 1 行ずつ濃くなるハイライト（pfs-fill.js と組。デザイン案だけ）。
+   行の塊（.pfs-line、表示されている折り返しごと）の濃さを --lf（0 → 1）で 0.3 → 1 に。段落の 0.3 / 0.6 / 1 の切り替えは止める */
+.pfs-ill .pfs__p.pfs-fill { opacity: 1 !important; transition: none !important; }
+.pfs-line { opacity: calc(0.3 + 0.7 * var(--lf, 0)); }

@@ -1,0 +1,34 @@
+/* pci-sns — メンバー名の英字表記、メンバーごとの SNS、会社の SNS（フッター）
+   依頼側 2026-11-12「メンバーの欄は英語の名前の方がよく、各メンバーの SNS のリンクを貼ってもよい」
+   「会社の LinkedIn と X のアカウントを今作っているので、ページの最後の方か一番下に、そこへ飛ぶリンクを置いておくとよい」
+   ・名前: 大文字の欧文になるので、和文用の詰め（palt / -0.01em）をやめ、字間を少し開ける
+   ・SNS: 役職と同じラベル書体（DM Mono）で小さく。アイコンは使わず文字だけ（フッターの Security / Privacy と同じ扱い）
+   ・URL が未定のリンクは href を付けない（押しても飛ばない）。ただし指のカーソルと下線の反応はリンクと同じに出す。決まったら href と target="_blank" rel="noopener" を足す */
+
+.mbr-card__name { letter-spacing: 0.06em; font-feature-settings: normal; }
+
+.mbr-card__sns { display: flex; flex-wrap: wrap; gap: 4px 20px; margin: 16px 0 0; }   /* 2026-11-27「リンクある人は文章の下に」: 札の下端へ寄せる align-self: end をやめ、説明文のすぐ下に。URL の無いリンクは HTML から外した（表示しない） */
+.mbr-card__sns a,
+.fed__social a {
+  position: relative; padding: 6px 0; font-family: var(--cds-font-label); font-size: 12px; line-height: 1;
+  letter-spacing: 0.16em; text-transform: uppercase; color: var(--cds-text-secondary);
+  transition: color 0.5s var(--cds-ease);
+}
+.mbr-card__sns a::after,
+.fed__social a::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 1px; background: currentColor; transform: scaleX(0); transform-origin: left center; transition: transform 0.9s var(--cds-ease); }
+.mbr-card__sns a { text-transform: none; letter-spacing: 0.08em; }   /* 2026-11-13「LINKEDIN → LinkedIn に」: 大文字にせず、サービス名の表記どおりに出す */
+.mbr-card__sns a, .fed__social a { cursor: pointer; }   /* 2026-11-13「URL 未定でも、カーソルを合わせたら指のマークに（どこにも飛ばなくてよい）」: href なしのまま、見た目と反応だけリンクにする */
+@media (hover: hover) {
+  .mbr-card__sns a:hover,
+  .fed__social a:hover { color: var(--cds-text); }
+  .mbr-card__sns a:hover::after,
+  .fed__social a:hover::after { transform: scaleX(1); transition-duration: 0.6s; }
+}
+
+/* フッター下段: 規約の右隣に会社の SNS。© は右端のまま */
+.fed__social { display: flex; gap: 28px; margin-right: auto; padding-left: 28px; border-left: 1px solid var(--cds-rule); }
+.fed__social a { font-family: inherit; font-size: 13px; letter-spacing: 0.06em; text-transform: none; color: var(--cds-text-body); }
+@media (max-width: 767px) {
+  .fed__social { padding-left: 0; border-left: 0; }
+  .fed__social a, .mbr-card__sns a { padding: 10px 0; }
+}

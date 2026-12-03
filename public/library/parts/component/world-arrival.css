@@ -1,0 +1,19 @@
+/* world-arrival — 名前の由来の世界への到着（world-arrival.js と組。デザイン案だけ）。値の説明は world-arrival.js の頭。
+   --pre（0 → 1）: Purpose〜Vision が固定されたまま暗くなる。--ap（0 → 1）: 世界が奥から近づく。.is-pinned: 世界の面が画面の上端に着いた */
+.pmv-pin.pmv-pin--tail { height: calc(100svh + 210svh + 100svh); }   /* 末尾 100svh は暗転の送り */
+#purpose .pmv-stage { opacity: calc(1 - var(--pre, 0)); }
+/* 重ねているあいだ: 世界の面の地は透明（下の Purpose〜Vision が見える）。固定されたら面の地が暗くなり後ろを隠す */
+.creed__name--world[data-arrival].wa-overlap { background: transparent; z-index: 3; }
+/* 固定されたら面そのものの地を暗く（面は画面より長いので画面全体を覆い、面の終わりで正しく終わる）。
+   2026-10-26: 以前は固定の暗い幕（::before、position: sticky ＋ 負の margin）だったが、GPU で合成する実際の Chrome では幕が面の外へはみ出して画面に残り、次の What we do を覆っていた（ヘッドレスでは出なかった） */
+.creed__name--world[data-arrival].wa-overlap.is-pinned { background: #05070c; }
+.creed__name--world[data-arrival].wa-overlap .creed__stage { visibility: hidden; }
+.creed__name--world[data-arrival].wa-overlap.is-pinned .creed__stage { visibility: visible; }
+/* 奥から近づく: 舞台が 0.62 → 1 倍、まわりの暗い縁が晴れる（世界の明るさは creed-world.js が --ap で上げる） */
+.creed__name--world[data-arrival] .creed__stage { transform: scale(calc(0.62 + 0.38 * var(--ap, 1))); transform-origin: 50% 50%; will-change: transform; }
+.creed__name--world[data-arrival] .creed__stage::after { content: ""; position: absolute; inset: 0; z-index: 2; pointer-events: none;
+  background: radial-gradient(ellipse 60% 54% at 50% 50%, rgba(5, 7, 12, 0) 0%, rgba(5, 7, 12, 0.5) 58%, #05070c 100%); opacity: calc(1 - var(--ap, 1)); }
+@media (prefers-reduced-motion: reduce) { #purpose .pmv-stage { opacity: 1; } .creed__name--world[data-arrival] .creed__stage { transform: none; visibility: visible; } .creed__name--world[data-arrival] .creed__stage::after { display: none; } }
+.is-static #purpose .pmv-stage { opacity: 1; }
+.is-static .creed__name--world .creed__stage { transform: none; visibility: visible; }
+.is-static .creed__name--world .creed__stage::after { display: none; }

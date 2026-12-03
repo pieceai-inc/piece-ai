@@ -1,0 +1,92 @@
+/* offer-rows-editorial — 事業の行（文 5 : 面 7 を左右交互に）
+   出典: Wireframe #what（9:11 ↔ 11:9、gap 56、SP の順）、Master Prompt §10 / §13 / §14。行の間は章の上下と同じ 160（密 → 疎のリズム） */
+.ofr { display: grid; gap: clamp(64px, 6.6667vw, 96px); }   /* 章の中の塊の間 96（2026-10-17 余白の 3 段） */
+.ofr__item { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 40px var(--cds-col-gap); align-items: center; }
+.ofr__item--rev { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); }
+.ofr__item--rev .ofr__text { order: 2; }
+.ofr__item--rev .ofr__media { order: 1; }
+/* quiet（Luxury）: 文を広く、面は 3:4 で右へ寄せて小さく。余白で稀少さを出す */
+.ofr__item--quiet { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); align-items: end; }
+.ofr__item--quiet.ofr__item--rev { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
+.ofr__item--quiet .ofr__media { justify-self: end; width: min(100%, 420px); }
+.ofr__item--quiet.ofr__item--rev .ofr__media { justify-self: start; }
+.ofr__text { display: grid; gap: 0; align-content: center; }
+.ofr__title { margin-top: 16px; font-family: var(--cds-font-display, var(--cds-font-en)); font-weight: 300; font-size: clamp(26px, 2.2222vw, 32px); line-height: 1.3; letter-spacing: var(--cds-track-head); color: var(--cds-text); }
+.ofr__body { margin-top: 24px; max-width: 34em; }
+/* 短い 1 文はセリフの大きな文（22〜32px / 1.6）。事業名の下で「問い」として読ませる */
+.ofr__body--statement { margin-top: 24px; max-width: 22em; font-family: var(--cds-font-display, var(--cds-font-en)); font-weight: 300; font-size: clamp(20px, 1.6667vw, 24px); line-height: 1.7; letter-spacing: -0.01em; color: var(--cds-text); word-break: auto-phrase; }
+.ofr__link--invite { margin-top: 48px; }
+/* 協業・研究は 1 つの塊（チャンク）: 文から 48 の余白で区切り、ラベル → 2 列の面（列幅いっぱい、2:1）→ 名前 14px、下だけ 1px の罫で Learn more と分ける。150px の小さな枠が並ぶだけだと「小さすぎてレイアウトが中途半端」（依頼側 2026-10-17）。ロゴは LOGO の枠（Wireframe .logo.pl）を VISUAL ASSETS 2:1 で。
+   上の罫は置かない（依頼側 2026-10-20「上部の罫線はなくても良い。無駄に罫線を増やさず、余白でチャンク化」） */
+.ofr__partners { margin-top: 48px; padding: 0 0 32px; border-bottom: 1px solid var(--cds-rule); display: grid; gap: 20px; }
+/* 塊の見出し（提供するもの / 協業・研究）は小さなラベル（14px / 0.14em / 82%）ではなく、小項目全体にかかる見出しとして一段大きく（16px / 500 / 0.04em / 文字色）。名前 14〜15px との差で階層が読める（依頼側 2026-10-20「少しだけ文字サイズを大きく」→ 18 は「でかすぎる。もう気持ち小さく」→ 16） */
+.ofr__partners > .ed-label { font-size: 16px; line-height: 1.5; letter-spacing: 0.04em; text-transform: none; color: var(--cds-text); }
+.ofr__plist { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 20px 24px; }   /* 札の数に合わせて 2 列 / 3 列（Consulting の「提供するもの」は 3 つ。2026-10-19） */
+.ofr__plist li { display: grid; gap: 12px; align-content: start; }   /* 名前の頭を揃える（隣の名前が 2 行になると 1 行の名前が 11px 下がっていた。実測 2026-10-19） */
+/* 札（What we offer / Partners & Research。JS が .ofr__item--wide を付け、札とリンクを文の列の外に出す）は行の下に横いっぱいの帯:
+   面から 48 の余白のあと ラベル → 面 → 名前 15px を 1 行、下に 1px の罫。Learn more は帯の下の左。
+   5fr の列に 3 列だと面が 145px で名前が折れ、縦の一覧（面 136×68 ＋ 名前）にしても「まだ変」（依頼側 2026-10-20）。面を大きく見せるには列の外に出すしかない。
+   3 つは 3 列の 2:1（1440 で約 397×199）。2 つ（協業・研究）は 2 列で横いっぱいに、面は 5:2（1440 で約 608×243。依頼側 2026-10-21「3 つのように大きめにして綺麗に」→ 3:1 の 608×203 は「PC では横長すぎるので高さを少し」）。
+   列の指定は SP の 1 列（下の @media）と同じ詳細度にそろえるため :has を使わず数で分ける */
+.ofr__item--wide .ofr__partners { grid-column: 1 / -1; order: 3; margin-top: 8px; }   /* 格子の行間 40 ＋ 8 ＝ 面 → ラベル 48 */
+.ofr__item--wide .ofr__plist { grid-template-columns: repeat(var(--ofr-cols, 3), minmax(0, 1fr)); gap: 20px 24px; }
+.ofr__item--wide .ofr__plist:not(:has(li:nth-child(3))) { --ofr-cols: 2; }
+.ofr__item--wide .ofr__plist:not(:has(li:nth-child(3))) .va { aspect-ratio: 5 / 2; }
+.ofr__item--wide .ofr__pname { font-size: 15px; }
+.ofr__item--wide .ofr__link, .ofr__item--wide .ofr__partners + .ofr__link { grid-column: 1; order: 4; margin-top: -8px; }   /* 40 − 8 ＝ 罫 → Learn more 32（協業の行と同じ。.ofr__partners + .ofr__link の 32 に負けないよう詳細度を上げる） */
+.ofr__plist .va__label { font-size: 10px; letter-spacing: 0.28em; text-indent: 0.28em; }
+.ofr__pname { font-size: 14px; line-height: 1.6; letter-spacing: 0.04em; color: var(--cds-text-body); }
+.ofr__link { margin-top: 40px; }
+.ofr__partners + .ofr__link { margin-top: 32px; }
+/* teaser（Luxury AI / Waitlist）: 画面の左右いっぱいの面（VISUAL ASSETS）の上に中央揃えで ラベル → 大きな題 → 1 文 → 招待のボタン → 小さな一行。
+   製品の中身は書かず、余白と面で「世界観」を持たせる（依頼側 2026-10-17。参考 Nearo「Get early access」の段取り。色・ピル・入力欄は借りない。「背景のグレーは左右いっぱいに」）。
+   面の上に文字が載るので、この面だけ VISUAL ASSETS のラベルは左上（中央だと題と重なる）。左右いっぱいは 50% − 50vw の breakout、章は overflow-x: clip で横溢れを防ぐ */
+.sec:has(.ofr__item--teaser) { overflow-x: clip; }
+.ofr__item--teaser { grid-template-columns: 1fr; }
+.ofr__tsr { position: relative; width: 100vw; margin-left: calc(50% - 50vw); min-height: clamp(560px, 76svh, 820px); display: grid; place-items: center; padding: 96px var(--cds-gutter); overflow: hidden; }
+.ofr__tsr .va__in { place-items: start; padding: 24px var(--cds-gutter); }
+.ofr__tsr .va__label { display: none; }   /* 文字を重ねる面なので VISUAL ASSETS の表記は出さない（依頼側 2026-10-17） */
+/* 最初は白（地のまま）、スクロールに合わせて灰になる（依頼側 2026-10-17）。--p は runtime の [data-progress]（上端が画面の下端 → 40% で 0 → 1）。静止モードでは 1 */
+.ofr__tsr .va { opacity: var(--p, 1); transition: opacity 0.6s var(--cds-ease); }
+.is-static .ofr__tsr .va { opacity: 1; }
+.ofr__tsr-in { position: relative; z-index: 1; display: grid; justify-items: center; gap: 0; max-width: 680px; text-align: center; }
+.ofr__tsr-label { justify-self: center; }
+.ofr__tsr-title { margin: 28px 0 0; font-family: var(--cds-font-display, var(--cds-font-en)); font-weight: 300; font-size: clamp(44px, 5.5vw, 80px); line-height: 1.05; letter-spacing: -0.02em; color: var(--cds-text); }
+.ofr__tsr-body { margin: 32px 0 0; max-width: 30em; font-size: clamp(16px, 1.3889vw, 20px); line-height: 1.9; letter-spacing: 0.02em; color: var(--cds-text-body); word-break: auto-phrase; }
+.ofr__tsr-cta { margin-top: 48px; width: 100%; max-width: 560px; }
+.ofr__tsr-cta .invite { width: 100%; min-height: 60px; }   /* CTA として目立つよう、文の幅いっぱい（最大 560）に広げる（依頼側 2026-10-17） */
+.ofr__tsr-note { margin: 24px 0 0; font-size: 13px; line-height: 1.6; letter-spacing: 0.06em; color: var(--cds-text-secondary); }
+.ofr__media .uxs { aspect-ratio: 4 / 3; }
+/* PC 用の改行（<br>）は 3 行が収まる幅（1281 以上の和文）だけ。英文は行の長さが揃わないので常に自然な折り返し（1 行が折れて段々になっていた。実測 2026-10-19） */
+html[data-lang="en"] .ofr__body br { display: none; }
+@media (max-width: 1280px) { .ofr__body br { display: none; } }
+@media (max-width: 960px) {
+  .ofr { gap: 72px; }
+  /* SP の順（Wireframe）: ラベル → 題 → 文 → 面 → 協業 → リンク */
+  .ofr__item, .ofr__item--rev, .ofr__item--quiet, .ofr__item--quiet.ofr__item--rev { grid-template-columns: 1fr; gap: 24px; align-items: start; }   /* 塊の中は 24（Learn more が上の内容から離れすぎない。依頼側 2026-10-17） */
+  .ofr__item--rev .ofr__text { order: 1; } .ofr__item--rev .ofr__media { order: 4; }   /* 面は文のあと（order 2 だと題と文の間に面が割り込み、文が面の下に落ちていた。SP 実測 2026-10-19） */
+  .ofr__text { display: contents; }
+  /* ラベルの order は .ofr__text の直下だけ（協業の塊の中のラベルにも効いて、名前の下に落ちていた。SP 実測 2026-10-17） */
+  .ofr__text > .ed-label { order: 1; } .ofr__title { order: 2; margin-top: -16px; } .ofr__body { order: 3; margin-top: -8px; } .ofr__media { order: 4; } .ofr__partners, .ofr__item--wide .ofr__partners { order: 5; margin-top: 0; } .ofr__link, .ofr__partners + .ofr__link, .ofr__item--wide .ofr__link, .ofr__item--wide .ofr__partners + .ofr__link { order: 6; margin-top: 0; }   /* PC 用の margin-top 32 を SP に持ち込まない（依頼側 2026-10-17） */
+  .ofr__item--quiet .ofr__media, .ofr__item--quiet.ofr__item--rev .ofr__media { justify-self: start; width: min(100%, 320px); }
+  .ofr__item--teaser { grid-template-columns: 1fr; }
+  .ofr__tsr { min-height: clamp(480px, 70svh, 640px); padding: 72px var(--cds-gutter); }
+}
+@media (max-width: 767px) {
+  .ofr { gap: 96px; }   /* 塊の間は広めに（依頼側 2026-10-17「セクションごとの間の余白は自然に広めに」「チャンク化を整える」） */
+  .ofr__title { font-size: 26px; }
+  .ofr__partners, .ofr__item--wide .ofr__partners { padding: 0; border-top: 0; border-bottom: 0; margin-top: 24px; gap: 16px; }   /* SP では塊の上下の罫を出さない（依頼側 2026-10-17「モバイルでのみ追加されているセクション間の細い線は削除」）。
+     見出し（提供するもの / 協業・研究）は前の面から 48（格子 24 ＋ 24）離し、見出し → 最初の面は 16 に詰める: 見出しが前の面のキャプションに見えていた（依頼側 2026-10-20「文字がどの写真にかかっているかわからない」） */
+  .ofr__tsr { min-height: 70svh; padding: 64px var(--cds-gutter); }
+  .ofr__tsr .va__in { padding: 16px var(--cds-gutter); }
+  .ofr__tsr-title { font-size: clamp(36px, 10vw, 48px); margin-top: 20px; }
+  .ofr__tsr-body { margin-top: 24px; font-size: 16px; }
+  .ofr__tsr-cta { margin-top: 36px; max-width: 320px; }
+  .ofr__tsr-cta .invite { min-height: 56px; }
+  /* PC 用の改行（<br>）は SP では無視して自然に折り返す（短い行が段々になっていた。SP 実測 2026-10-17） */
+  .ofr__body br { display: none; }
+  .ofr__plist, .ofr__item--wide .ofr__plist { grid-template-columns: 1fr; gap: 40px; }   /* SP では札は何枚でも 1 列に積む（依頼側 2026-10-20「協業・研究の 2 枚も、左右に並べず上下に 1 枚ずつ」）。面 → 名前 12 に対し 名前 → 次の面 40（3 倍強）で、面と名前の組が 1 つの塊に読める（24 では「どの写真の文字か分からない」。依頼側 2026-10-20） */
+  .ofr__item--wide .ofr__pname { font-size: 14px; }
+  .ofr__item--wide .ofr__plist:not(:has(li:nth-child(3))) .va { aspect-ratio: var(--va-ratio, 2 / 1); }   /* SP は 1 列に積むので 2 つの札も 2:1 に戻す（5:2 は PC の 2 列のときだけ） */
+  .ofr__partners + .ofr__link, .ofr__item--wide .ofr__partners + .ofr__link { margin-top: 8px; }   /* 最後の名前 → Learn more は 32（格子 24 ＋ 8）。面 → 名前 12 ＜ Learn more 32 ＜ 札の間 40 の順で、リンクが最後の札の一部に見えない */
+}

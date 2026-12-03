@@ -1,0 +1,40 @@
+/* va-shape — 写真枠（.va）が「円から角丸の四角」へ開く出方（デザイン案だけ。project.json の css / js で読む。ワイヤーは visual-asset.css の出方のまま）。
+   依頼側 2026-10-24「visual assets の箇所、円から角丸の四角になるインタラクションに変更。参考サイトの動きを忠実に再現。hello.ai/ja」
+   参考の実測（hello.ai/ja 事業カード・採用の画像。clip-path は使わず、角丸 ＋ 拡大 ＋ 透明度の keyframes 1s linear both、変形の中心は中央）:
+     PC  0%: 透明・角丸 25vw・0.5 倍 → 50%: 不透明・12.5vw・0.9 倍 → 100%: 1.38889vw（1440 で 20px）・1 倍
+     SP  0%: 透明・96vw・0.5 倍 → 50%: 不透明・48vw・0.9 倍 → 100%: 5.33333vw（390 で 20.8px）・1 倍
+     角丸の指定が短辺の半分を超えるあいだは、ブラウザが縮めて縦長・横長のカプセル形に見える（＝「円」）。
+     戻り: 上へ戻して発火線より下へ出ると、逆向き 1 区間（1 倍 → 0.5 倍・透明）を 1s linear。発火は va-shape.js。
+   帯（.va--fill: 文字を重ねる面・終景）は対象外。図解の枠（.uxs。2026-10-24「ここも円から角丸の四角になる枠に。中の図解のアニメーションはそのまま」）も同じ出方。
+   va-shape.js が対象に .va-sh を付ける。動きを減らす設定・?cds-static は最後の姿 */
+html.va-shape .va-sh { clip-path: none; transition: none; transform-origin: 50% 50%; will-change: transform, opacity; }   /* 既定の出方（下から開く・フェード）を止める。拡大は合成の層で */
+/* 枠を含む組の「下から出る」を止める（組が透明・移動中のまま枠が開き、遅れて二重に動いて見えた。2026-10-24「動きが遅い・スムーズでない」）。枠の下の文字は参考の SP と同じく動かさない */
+html.va-shape [data-reveal]:has(.va:not(.va--fill)) { opacity: 1; transform: none; transition: none; }
+html.va-shape .va-sh .va__in { transform: none; transition: none; }
+/* 動きの曲線（依頼側 2026-11-08「円から写真の角丸の矩形が表示される全てのインタラクションがまだぎこちない。もっとスムーズに」）:
+   参考どおりの linear ＋ 50% の中継点だと、半分の所で速さが段で変わる（拡大 0.5→0.9 のあと 0.9→1 で 1/4 の速さ、透明度は半分で止まる）。これが引っかかりに見えた。
+   中継点をやめ、拡大と角丸は 1.3s を 1 本の減速の曲線（0.22,1,0.36,1）で通す。透明度だけ先に 35% で満ちる（小さい円のうちに現れ切る）。
+   角丸は前半で大きく減るので「円」の時間は短く、角丸の四角へ落ち着く所がいちばん遅い。到着の値（1.38889vw・1 倍）と発火の仕組みは変えない。
+   戻り（上へ抜けたとき）は 0.7s の加速の曲線で小さくなる */
+html.va-shape .va-sh:not(.is-va-on) { opacity: 0; transform: scale(0.5); border-radius: 25vw; }
+/* 同日 2 回目「まだぎこちない。もっとスムーズに、もう少し俊敏に」: 1.3s → 0.85s、曲線は出だしがさらに速い expo-out (0.16,1,0.3,1)、透明度は 30% で満ちる。戻りは 0.5s。列のずらしは va-shape.js で 0.1s → 0.06s */
+html.va-shape .va-sh.is-va-on { animation: vaShapeIn 0.85s cubic-bezier(0.16, 1, 0.3, 1) var(--va-d, 0s) both; }
+html.va-shape .va-sh.is-va-off { animation: vaShapeOut 0.5s cubic-bezier(0.55, 0, 1, 0.45) both; }
+@keyframes vaShapeIn { 0% { opacity: 0; border-radius: 25vw; transform: scale(0.5); } 30% { opacity: 1; } 100% { opacity: 1; border-radius: 1.38889vw; transform: scale(1); } }
+@keyframes vaShapeOut { 0% { opacity: 1; border-radius: 1.38889vw; transform: scale(1); } 100% { opacity: 0; border-radius: 25vw; transform: scale(0.5); } }
+@media (max-width: 767px) {
+  html.va-shape .va-sh:not(.is-va-on) { border-radius: 96vw; }
+  @keyframes vaShapeIn { 0% { opacity: 0; border-radius: 96vw; transform: scale(0.5); } 30% { opacity: 1; } 100% { opacity: 1; border-radius: 5.33333vw; transform: scale(1); } }
+  @keyframes vaShapeOut { 0% { opacity: 1; border-radius: 5.33333vw; transform: scale(1); } 100% { opacity: 0; border-radius: 96vw; transform: scale(0.5); } }
+}
+/* 止まった姿（撮影・動きを減らす設定。va-shape.js はこのとき html に va-shape を付けないので、角丸だけ揃える） */
+.va:not(.va--fill), .uxs { border-radius: 1.38889vw; }
+@media (max-width: 767px) { .va:not(.va--fill), .uxs { border-radius: 5.33333vw; } }
+
+/* 枠の縁（依頼側 2026-11-06「四角の縁がしっかり見えるようにしたい」）
+   角丸 20px を立てても、黒地（#0a0a14）に縁の暗い写真が乗ると四角が地に溶けて形が消える。
+   協業・学会の 2 枚がその状態だった。面は足さず、内側に 1px の罫を 1 本回すだけにする。
+   inset の影なので、vaShapeIn で角丸が 25vw → 1.38889vw と変わるあいだも形に追従する。
+   濃さ: --cds-rule（0.12）は地の上の罫のための値で、写真の上では見えない。同じ系のまま
+   1 段上げて本文色の 24%（footer-glass のガラスの縁 0.3 と同じ考え方）。帯（.va--fill）は対象外 */
+.va:not(.va--fill) { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--cds-text) 24%, transparent); }

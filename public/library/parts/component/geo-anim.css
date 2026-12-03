@@ -1,0 +1,87 @@
+/* geo-anim — What we offer の札の幾何学の動き（geo-anim.js と組。デザイン案だけ。project.json の css）。
+   参考 v6.usestate.org の実測（GSAP 3.12）: 地 #EFEFEF、黒 #1b1b1b、枠 1079×648 の中の寸法 → ここでは枠の高さ（cqh）に対する割合で置く（2:1 の枠でも同じ大きさの比）。
+   イージング: power1.out ＝ cubic-bezier(.25,.46,.45,.94)、circ.inOut ＝ (.785,.135,.15,.86)、power4.in ＝ (.755,.05,.855,.06)
+   経緯: 図の大きさは 2026-10-25 2・3 回目（棒 58cqh、四角 72×64cqh、丸 14cqh・間 22cqh）、地と色は 4 回目（参考どおり #EFEFEF と黒〜灰）。
+   5 回目の「白い面と黒い図形を一体の構図に」（斜めの黒・角の入れ子・右の半円）は、同日 6 回目「中心となる絵は前の状態に戻す。あくまで背景にうまく柄を加えて、ただの白に見せない形で。前回と印象が変わりすぎる」で戻した */
+.va--geo .va__in { background: #efefef; container-type: size; overflow: hidden; }
+.geo { position: absolute; inset: 0; }
+
+/* 図の影（13 回目「図版が洗練されていない。もっとシンプルに」）: どの札も、図と同じ形を大きく淡い灰 #e3e3e3 で 1 つ。札の縁で切れ、図と同じ時間・イージングで動く */
+.geo-ghost { position: absolute; display: block; background: #e3e3e3; pointer-events: none; }
+/* 風車: 棒と同じ比の長い棒（300 × 28cqh）を同じ軸に。棒より 0.6s 遅れて 1 回転し、そろうと黒い棒の後ろの広い帯になる */
+/* 2026-11-08「背景の横長のグレーを少しだけ変える」: 帯の灰を #e3e3e3 → #d7d7d7（地 #efefef から 1 段 12 ずつの 2 段目） */
+.geo--ast .geo-ghost { left: 38.2%; top: 50%; width: 300cqh; height: 28cqh; margin: -14cqh 0 0 -150cqh; background: #d7d7d7; animation: geoAst 1.8s infinite; animation-delay: 0.6s; }
+/* 四角: 縦長の灰の面（幅 160cqh、上下は札いっぱい）が、層と同じ 1.8s で中央から開き、次の 1.8s で閉じる（行き来） */
+/* 2026-11-08 帯・丸とそろえて #e3e3e3 → #d7d7d7 */
+.geo--sq .geo-ghost { left: 50%; top: 0; bottom: 0; width: 160cqh; margin-left: -80cqh; background: #d7d7d7; clip-path: inset(0 50%); animation: geoGhostOpen 1.8s cubic-bezier(0.25, 0.46, 0.45, 0.94) infinite alternate; }
+@keyframes geoGhostOpen { to { clip-path: inset(0 0); } }
+/* 丸: 丸の位置に大きな灰の丸（直径 150cqh）。丸と一緒にふくらみ、寄り集まるあいだ 0.62 倍に縮み、丸と一緒に消える（5.1s） */
+/* 2026-11-08「グレーの大きな丸、色を少し変えて、もう少し大きい同心円の丸をたす」: 丸を #e3e3e3 → #d7d7d7 に、外に元の #e3e3e3 の輪を 1 つ（直径 150 → 191cqh、√φ 倍）。地 #efefef → 輪 #e3e3e3 → 丸 #d7d7d7 と 12 ずつ下がる。
+   同日「同心円の 2 つは大きくなるタイミングを少しずらして、単調にならないように」: 輪は .geo--dots::before（丸の後ろ）にして、同じ動きを 0.3s 遅らせる。
+   丸が先にふくらみ、輪はふくらみきる頃に丸の後ろから出てくる。縮むときも消えるときも輪が 0.3s あとを追う（波紋のように外へ） */
+.geo--dots .geo-ghost { left: 61.8%; top: 50%; width: 150cqh; height: 150cqh; margin: -75cqh 0 0 -75cqh; border-radius: 50%; background: #d7d7d7; transform: scale(0); animation: geoGhostDot 5.1s infinite; }
+.geo--dots::before { content: ""; position: absolute; left: 61.8%; top: 50%; width: 191cqh; height: 191cqh; margin: -95.5cqh 0 0 -95.5cqh; border-radius: 50%; background: #e3e3e3; pointer-events: none; transform: scale(0); animation: geoGhostDot 5.1s infinite 0.3s; }
+@keyframes geoGhostDot { 0% { transform: scale(0); animation-timing-function: cubic-bezier(0.785, 0.135, 0.15, 0.86); } 35.29% { transform: scale(1); } 49.02% { transform: scale(1); animation-timing-function: cubic-bezier(0.785, 0.135, 0.15, 0.86); } 72.55% { transform: scale(0.62); animation-timing-function: cubic-bezier(0.785, 0.135, 0.15, 0.86); } 100% { transform: scale(0); } }
+
+/* 図の要素を細かく（依頼側 2026-11-08「ベースは変えずに、もう少しだけ図の要素を細かく。やりすぎ注意」）
+   3 枚とも同じ規則: 数を φ 倍（棒 6 → 10・層 5 → 8・丸 3 → 5）、1 つの大きさを 1/φ（棒の太さ 11 → 6.8cqh・丸 20 → 12.4cqh・丸の間 30 → 18.5cqh）。
+   図の外形（棒の長さ 110cqh・四角 72×116cqh・位置 38.2% / 50% / 61.8%）と 1 周の時間（1.8s / 5.1s）、色の幅（最も明るい〜最も暗い）は変えない */
+/* strategy: 棒 10 本（同日 8 回目「メインの風車は、ぎりぎりまで天地いっぱいに大きく。多少枠から見切れるくらいでも良い」: 58 × 5.8 → 110 × 11cqh。縦になったとき上下が 5cqh ずつ札の縁で切れる。
+   2026-11-08 に太さを 11 → 6.8cqh、本数を 6 → 10）を中心に重ね、各 1.3s で 0 → 360°（power1.out）、最後の 1 本が 0.5s 遅れになるよう 0.0556s ずつ遅れ、1.8s で 1 周 */
+.geo-ast__bar { position: absolute; left: 38.2%; top: 50%; width: 110cqh; height: 6.8cqh; margin: -3.4cqh 0 0 -55cqh; animation: geoAst 1.8s infinite; animation-delay: calc(var(--i) * 0.0556s); }
+.geo-ast__bar:nth-child(2) { background: #868686; }
+.geo-ast__bar:nth-child(3) { background: #7b7b7b; }
+.geo-ast__bar:nth-child(4) { background: #6e6e6e; }
+.geo-ast__bar:nth-child(5) { background: #5c5c5c; }
+.geo-ast__bar:nth-child(6) { background: #4d4d4d; }
+.geo-ast__bar:nth-child(7) { background: #444; }
+.geo-ast__bar:nth-child(8) { background: #383838; }
+.geo-ast__bar:nth-child(9) { background: #2a2a2a; }
+.geo-ast__bar:nth-child(10) { background: #1d1d1d; }
+.geo-ast__bar:nth-child(11) { background: #111; }
+@keyframes geoAst { 0% { transform: rotate(0deg); animation-timing-function: cubic-bezier(0.25, 0.46, 0.45, 0.94); } 72.22% { transform: rotate(360deg); } 100% { transform: rotate(360deg); } }
+
+/* org: 黒い四角（72×116cqh）の上に 8 枚（#393939 → #4e4e4e → #636363 → #7c7c7c → #949494 → #b2b2b2 → #cfcfcf → #1b1b1b。元の 5 枚の色の間を埋めた）が中心から開く
+   （clip-path、各 1s power1.out、最後の 1 枚が 0.8s 遅れになるよう 0.114s ずつ）。1.8s で全体が戻る */
+.geo-sq__box { position: absolute; left: 50%; top: 50%; width: 72cqh; height: 116cqh; transform: translate(-50%, -50%); background: #1b1b1b; }
+.geo-sq__l { position: absolute; inset: 0; clip-path: inset(50% 50%); animation: 1.8s infinite; }
+.geo-sq__l--0 { background: #393939; animation-name: geoSq0; }
+.geo-sq__l--1 { background: #4e4e4e; animation-name: geoSq1; }
+.geo-sq__l--2 { background: #636363; animation-name: geoSq2; }
+.geo-sq__l--3 { background: #7c7c7c; animation-name: geoSq3; }
+.geo-sq__l--4 { background: #949494; animation-name: geoSq4; }
+.geo-sq__l--5 { background: #b2b2b2; animation-name: geoSq5; }
+.geo-sq__l--6 { background: #cfcfcf; animation-name: geoSq6; }
+.geo-sq__l--7 { background: #1b1b1b; animation-name: geoSq7; }
+@keyframes geoSq0 { 0% { clip-path: inset(50% 50%); animation-timing-function: cubic-bezier(0.25, 0.46, 0.45, 0.94); } 55.56%, 100% { clip-path: inset(0% 0%); } }
+@keyframes geoSq1 { 0%, 6.35% { clip-path: inset(50% 50%); animation-timing-function: cubic-bezier(0.25, 0.46, 0.45, 0.94); } 61.9%, 100% { clip-path: inset(0% 0%); } }
+@keyframes geoSq2 { 0%, 12.7% { clip-path: inset(50% 50%); animation-timing-function: cubic-bezier(0.25, 0.46, 0.45, 0.94); } 68.25%, 100% { clip-path: inset(0% 0%); } }
+@keyframes geoSq3 { 0%, 19.05% { clip-path: inset(50% 50%); animation-timing-function: cubic-bezier(0.25, 0.46, 0.45, 0.94); } 74.6%, 100% { clip-path: inset(0% 0%); } }
+@keyframes geoSq4 { 0%, 25.4% { clip-path: inset(50% 50%); animation-timing-function: cubic-bezier(0.25, 0.46, 0.45, 0.94); } 80.95%, 100% { clip-path: inset(0% 0%); } }
+@keyframes geoSq5 { 0%, 31.75% { clip-path: inset(50% 50%); animation-timing-function: cubic-bezier(0.25, 0.46, 0.45, 0.94); } 87.3%, 100% { clip-path: inset(0% 0%); } }
+@keyframes geoSq6 { 0%, 38.1% { clip-path: inset(50% 50%); animation-timing-function: cubic-bezier(0.25, 0.46, 0.45, 0.94); } 93.65%, 100% { clip-path: inset(0% 0%); } }
+@keyframes geoSq7 { 0%, 44.44% { clip-path: inset(50% 50%); animation-timing-function: cubic-bezier(0.25, 0.46, 0.45, 0.94); } 100% { clip-path: inset(0% 0%); } }
+
+/* agent: 黒い丸 5 つ（12.4cqh、中心の間 18.5cqh。2026-11-08 に 3 つ・20cqh・30cqh から）。並びの位置は --k（-2〜2）。1 周 5.1s:
+   0〜1.8s 左から順に現れる（scale 0 → 1、circ.inOut 1.4s、0.1s ずつ。最後の 1 つが 0.4s 遅れ）→ 1.8〜3.0s 全体が半回転 → 2.5〜3.7s 外の丸が中央へ（power4.in）→ 3.7〜5.1s 全部同時に消える */
+.geo-dots__rot { position: absolute; left: 61.8%; top: 50%; width: 0; height: 0; animation: geoDotsRot 5.1s infinite; }
+.geo-dots__pos { position: absolute; left: 0; top: 0; transform: translateX(calc(var(--k, 0) * 18.5cqh)); animation: geoDotsPos 5.1s infinite; }
+.geo-dots__dot { position: absolute; left: -6.2cqh; top: -6.2cqh; width: 12.4cqh; height: 12.4cqh; border-radius: 50%; background: #1b1b1b; transform: scale(0); animation: 5.1s infinite; }
+.geo-dots__dot--0 { animation-name: geoDot0; }
+.geo-dots__dot--1 { animation-name: geoDot1; }
+.geo-dots__dot--2 { animation-name: geoDot2; }
+.geo-dots__dot--3 { animation-name: geoDot3; }
+.geo-dots__dot--4 { animation-name: geoDot4; }
+@keyframes geoDot0 { 0% { transform: scale(0); animation-timing-function: cubic-bezier(0.785, 0.135, 0.15, 0.86); } 27.45% { transform: scale(1); } 72.55% { transform: scale(1); animation-timing-function: cubic-bezier(0.785, 0.135, 0.15, 0.86); } 100% { transform: scale(0); } }
+@keyframes geoDot1 { 0%, 1.96% { transform: scale(0); animation-timing-function: cubic-bezier(0.785, 0.135, 0.15, 0.86); } 29.41% { transform: scale(1); } 72.55% { transform: scale(1); animation-timing-function: cubic-bezier(0.785, 0.135, 0.15, 0.86); } 100% { transform: scale(0); } }
+@keyframes geoDot2 { 0%, 3.92% { transform: scale(0); animation-timing-function: cubic-bezier(0.785, 0.135, 0.15, 0.86); } 31.37% { transform: scale(1); } 72.55% { transform: scale(1); animation-timing-function: cubic-bezier(0.785, 0.135, 0.15, 0.86); } 100% { transform: scale(0); } }
+@keyframes geoDot3 { 0%, 5.88% { transform: scale(0); animation-timing-function: cubic-bezier(0.785, 0.135, 0.15, 0.86); } 33.33% { transform: scale(1); } 72.55% { transform: scale(1); animation-timing-function: cubic-bezier(0.785, 0.135, 0.15, 0.86); } 100% { transform: scale(0); } }
+@keyframes geoDot4 { 0%, 7.84% { transform: scale(0); animation-timing-function: cubic-bezier(0.785, 0.135, 0.15, 0.86); } 35.29% { transform: scale(1); } 72.55% { transform: scale(1); animation-timing-function: cubic-bezier(0.785, 0.135, 0.15, 0.86); } 100% { transform: scale(0); } }
+@keyframes geoDotsRot { 0%, 35.29% { transform: rotate(0deg); animation-timing-function: cubic-bezier(0.785, 0.135, 0.15, 0.86); } 58.82%, 100% { transform: rotate(180deg); } }
+@keyframes geoDotsPos { 0%, 49.02% { transform: translateX(calc(var(--k, 0) * 18.5cqh)); animation-timing-function: cubic-bezier(0.755, 0.05, 0.855, 0.06); } 72.55%, 100% { transform: translateX(0); } }
+
+/* 動きを減らす設定・静的化（撮影）は止まった姿（棒は横一文字に重なる・四角は黒・丸は 3 つ並ぶ） */
+@media (prefers-reduced-motion: reduce) { .geo *, .geo, .geo--dots::before { animation: none !important; } .geo-dots__dot, .geo--dots .geo-ghost, .geo--dots::before { transform: none; } .geo--sq .geo-ghost { clip-path: none; } }
+.is-static .geo, .is-static .geo *, .is-static .geo--dots::before { animation: none !important; }
+.is-static .geo-dots__dot, .is-static .geo--dots .geo-ghost, .is-static .geo--dots::before { transform: none; }
+.is-static .geo--sq .geo-ghost { clip-path: none; }

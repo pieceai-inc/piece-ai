@@ -1,0 +1,69 @@
+/* ============================================================
+   Style Set: PCI / Piece.ai（Design）（GENERATED from brands/pci-design/brand.json — 直接編集しない）
+   ------------------------------------------------------------
+   地は万年筆のインクのような藍がかった黒 #0a0a14、Asset の面は地より一段見える #171724（黒の色相を保ちつつ青を抑え、明度 11.6%。依頼側 2026-10-18「馴染みすぎ、青が強すぎる」。依頼側 2026-10-17「無彩色だと黄色っぽく見える。背景の黒と同系のグレーに」）、文字はわずかにベージュがかった白 #fcfbf8（白地と同じ。2026-10-17 に #faf8f3 から少しだけ白へ）、本文は白の 80%、補助は 55%。有彩色は置かない（依頼側 2026-10-17「あくまでワイヤーはモノトーン」「黒は全て #0A0A14」「白は #FAF8F3」）。フッターは黒地では反転せず、他の章と同じ黒（白地だけ反転）。accent は文字色と同じにして、hover の満ち・下線も白黒のまま。書体は Noto Sans JP 1 書体（PCI Sans ＝ library/styles/fonts/pci-sans.css。欧文も Noto Sans JP の字形で、和欧の太さとベースラインを揃える: 依頼側 2026-10-17「混在させるときは日本語の書体に合わせてベースラインも揃える。全て」。見出し・強調 500、本文 400）＋ Noto Sans JP 500（21）、400 ＝ Manrope 500（17.5）＋ Noto Sans JP 400（17））。小さなラベルだけ DM Mono。明朝は使わない（依頼側 2026-10-17「ゴシックでも柔らかい印象をスタイリッシュに」）。角丸 0、影なし、枠線なし。余白は 3 段: 章の間 288（上下 144）/ 章の中の塊の間 96（上下 48）/ 塊の中 40。SP は 256 / 64 / 24〜32（章の間を広く、塊の中を詰めてチャンクを立たせる）（依頼側 2026-10-17「チャンクがわかるように」。littleplains の 128 から章を広げ、塊を詰めて比を 3:1 に）。動きは holon-inc.jp 実測（2026-10-17）の cubic-bezier(0.66,0,0.34,1) を 1 本に、文字の行だけ cubic-bezier(0.47,0.43,0,0.998)。出現 0.7s / 透明度 0.65s、待ち 0.05s、面 0.9s（2026-10-17「遅延して見える」で速く）。
+   出典: Master Prompt §26 VISUAL ASSETS Design（2026-10-17） / works/briefs/pci/design-plan.md / process/review/references/measured/littleplains.md
+   生成: scripts/brand-build.mjs（2026-10-26）
+   ============================================================ */
+:root {
+  --cds-style-set: "pci-design";
+  --cds-bg: #0a0a14;
+  --cds-bg-soft: #171724;
+  --cds-text: #fcfbf8;
+  --cds-text-body: rgba(252, 251, 248, 0.8);
+  --cds-text-secondary: rgba(252, 251, 248, 0.55);
+  --cds-rule: rgba(252, 251, 248, 0.12);
+  --cds-ink: #fcfbf8;
+  --cds-on-ink: #0a0a14;
+  --cds-accent: #fcfbf8;
+  --cds-accent-0: rgba(252, 251, 248, 0);
+  --cds-font: "PCI Sans", "Hiragino Sans", sans-serif;
+  --cds-font-en: "PCI Sans", sans-serif;
+  --cds-font-display: "PCI Sans", "PCI Sans", sans-serif;
+  --cds-weight-body: 400;
+  --cds-weight-head: 300;
+  --cds-weight-strong: 500;
+  --cds-track-head: -0.02em;
+  --cds-track-label: 0.2em;
+  --cds-ease: cubic-bezier(0.66, 0, 0.34, 1);
+  --cds-ease-out: cubic-bezier(0.47, 0.43, 0, 0.998);
+  --cds-dur-reveal: 0.7s;
+  --cds-dur-fade: 0.65s;
+  --cds-dur-hover: 0.5s;
+  --cds-r: 0px;
+  --cds-r-btn: 0px;
+  --cds-shadow-hover: none;
+  --cds-g: 32px;
+  --cds-sec-y: 144px;
+  --cds-blk: 48px;
+  --cds-col-gap: 80px;
+  --cds-wrap: 1440px;
+  --cds-content: 1240px;
+  --cds-glint: linear-gradient(90deg, var(--cds-text) 0%, rgba(252, 251, 248, 0.55) 46%, #ffffff 50%, rgba(252, 251, 248, 0.55) 54%, var(--cds-text) 100%);
+}
+/* brand.json の extraCss（パーツ共通語彙への上書き。ここだけ手書きの余地） */
+/* 表示語はセリフ（Newsreader → JP は Zen Old Mincho）。見出しの型は base.css の .h2 を上書き */
+/* SP の余白: brand の :root は base.css の @media (max-width: 767px) :root より後に効くので、SP 用の値をここでもう一度書く（375 で --cds-g 32 のまま格子が溢れた実測） */
+@media (max-width: 767px) { :root { --cds-g: 20px; --cds-sec-y: 128px; --cds-blk: 32px; --cds-col-gap: 40px; } }
+:root { --cds-delay-reveal: 0.05s; --cds-font-display: "PCI Sans", "Hiragino Sans", sans-serif; --cds-font-label: "DM Mono", "PCI Sans", monospace; --cds-va-bg: #171724; --cds-uxs-mix: #ffffff; --cds-va-label: rgba(252, 251, 248, 0.34); }
+.sec--dark, .on-dark-tokens { --cds-bg: #0a0a14; --cds-bg-soft: #171724; --cds-text: #fcfbf8; --cds-text-body: rgba(252, 251, 248, 0.8); --cds-text-secondary: rgba(252, 251, 248, 0.55); --cds-rule: rgba(252, 251, 248, 0.12); --cds-ink: #fcfbf8; --cds-on-ink: #0a0a14; }
+.sec--soft { background: var(--cds-bg); }
+body { font-feature-settings: "palt"; }
+.eyebrow { font-family: var(--cds-font-label); font-size: 13px; font-weight: 400; letter-spacing: var(--cds-track-label); text-transform: uppercase; color: var(--cds-text-secondary); }
+.eyebrow--glint { font-family: var(--cds-font-label); font-size: 13px; font-weight: 400; line-height: 1.6; letter-spacing: var(--cds-track-label); }
+.h2 { font-family: var(--cds-font-display); font-weight: 300; font-size: clamp(36px, 3.8889vw, 56px); line-height: 1.1; letter-spacing: var(--cds-track-head); color: var(--cds-text); }
+.h3 { font-family: var(--cds-font-display); font-weight: 400; font-size: clamp(20px, 1.6667vw, 24px); line-height: 1.4; letter-spacing: -0.01em; }
+.lead { font-size: clamp(18px, 1.5vw, 21.6px); line-height: 1.8; letter-spacing: 0.02em; color: var(--cds-text-body); }
+.btn { font-weight: 400; letter-spacing: 0.12em; }
+.cards > * { background: var(--cds-bg-soft); border-radius: 0; }
+.is-js [data-reveal="up"] { transform: translateY(16px); }
+.is-js .line-reveal .line > span { transition-duration: 0.9s, 0.9s; }
+.is-js .line-reveal .line:nth-child(2) > span { transition-delay: 0.25s; }
+.is-js .line-reveal .line:nth-child(3) > span { transition-delay: 0.5s; }
+
+/* 黒地ではフッターを反転しない（他の章と同じ黒。依頼側 2026-10-17）。白地（pci-light）は反転のまま。to-top も通常の色に */
+/* パーツ CSS（footer-editorial.css）はブランド CSS より後に読まれるので、詳細度を上げて勝たせる */
+.fed.fed--invert { --fed-bg: var(--cds-bg); --fed-fg: var(--cds-text); background: var(--cds-bg); }
+.fed.fed--invert .fed__in { --cds-bg: var(--cds-bg); }
+a.to-top.on-dark { background: var(--cds-text); color: var(--cds-bg); }
+

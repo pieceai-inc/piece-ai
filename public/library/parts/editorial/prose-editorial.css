@@ -1,0 +1,11 @@
+/* prose-editorial — 章名 ＋ 760 幅の段落（出典: Wireframe .pc-lines 760 / 16 / 2.0、段落間は 1.2em 相当の 20）
+   段落の塊は画面の中央に置き、行は左右とも頭を揃える（justify。和文は字間で均す）。以前の「1/4 だけ送った字下げ」は右が空きすぎて中途半端に見えた（依頼側 2026-10-17「左頭で揃える。右が空きすぎないように右頭でも揃えながら画面のセンターに」）。
+   自動句読の折り返し（auto-phrase）は右が凸凹するので、ここでは通常の折り返しにする */
+/* 章名と段落は同じ列（760）に頭を揃え、列は左（他の章と同じ左端。依頼側 2026-10-17「ここだけセンター揃えなので左頭で揃える」。中央寄せは variant center） */
+.prs-col { max-width: 760px; margin-inline: 0; }
+.prs-col--600 { max-width: 600px; }
+.prs-col--center { margin-inline: auto; }
+.prs { display: grid; gap: 8px; }   /* 段落の間は 1 行空けない（依頼側 2026-10-17「行間が空きすぎ。1 行空欄を詰める」） */
+.prs__p { color: var(--cds-text); text-align: justify; word-break: normal; overflow-wrap: anywhere; }
+/* 1 行で収まる短い段落（導入・結び）は左のまま（justify は最終行を伸ばさないので自然にそうなる） */
+@media (max-width: 767px) { .prs__p br { display: none; } .prs { gap: 6px; } }

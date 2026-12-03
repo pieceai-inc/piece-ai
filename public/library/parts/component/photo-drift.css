@@ -1,0 +1,24 @@
+/* photo-drift — 札の写真がゆっくり動く（デザイン案だけ。project.json の css）。
+   依頼側 2026-10-25「ここも写真がゆっくり動くインタラクションを」→「動きが欲しい」→「ゆっくりすぎる」→「動きがぎこちない。ズームインしていくシンプルな動きで良い」
+   →「スクリーンセーバーのように、少しずつ写真がスムーズに拡大されるシンプルな動きで良い」:
+   左右の流れとスクロールのずれをやめ、顔のあたりを中心に 1 → 1.16 倍へ 24s かけて静かに寄り、同じ速さで戻る（ease-in-out の行き来）。
+   動く写真には filter をかけない（Safari で毎こま描き直しになり、ぎこちなくなる。06 の補正は contrast 0.97 だけなので外しても見た目は変わらない）
+
+   2026-11-06 追記 — 掛け先をクラスに移した:
+   もとは img[src*="/ph06-"] というファイル名での指定だった。Personal AI Agent の枠の写真を
+   差し替えたとき、この css は読み込まれたまま**対象 0 件**になり、合意済みの動きが黙って消えていた。
+   同じことが起きないよう .va--drift を掛け先にする（ph06 の指定も残すので既存の挙動は変わらない）。
+   寄る中心は写真ごとに違うので --drift-x / --drift-y で figure 側から渡す（既定は 60% 45% ＝ ph06 の値）。
+   24s / 1 → 1.16 / ease-in-out alternate は依頼側が上の往復で決めた値。**変えない**。
+   .va--mask との同居: mask は .va__in を transition で動かし、こちらは中の img を animation で
+   動かすので、別の要素・別の仕組みでぶつからない */
+.va--drift .va__in img,
+.va__in img[src*="/ph06-"] {
+  filter: none !important;
+  animation: photoZoom 24s ease-in-out infinite alternate;
+  transform-origin: var(--drift-x, 60%) var(--drift-y, 45%);
+  will-change: transform; backface-visibility: hidden;
+}
+@keyframes photoZoom { from { transform: scale(1) translateZ(0); } to { transform: scale(1.16) translateZ(0); } }
+@media (prefers-reduced-motion: reduce) { .va--drift .va__in img, .va__in img[src*="/ph06-"] { animation: none; } }
+.is-static .va--drift .va__in img, .is-static .va__in img[src*="/ph06-"] { animation: none; }

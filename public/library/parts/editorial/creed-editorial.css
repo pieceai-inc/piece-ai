@@ -1,0 +1,90 @@
+/* creed-editorial — Purpose / Mission / Vision を非対称に
+   出典: Master Prompt §10（Editorial）、PLAYBOOK §14（転調は右寄せ 1 回）。行の間は clamp(104, 10vw, 144)：Purpose / Mission / Vision が別の節として読める間（依頼側 2026-10-17「セクションが分かれて見えるように、上下の空きをもう少しだけ」。112 → 144） */
+.creed { display: grid; gap: clamp(104px, 10vw, 144px); }
+.creed__row { display: grid; gap: 24px; align-content: end; }
+.creed__row--full .ed-statement { max-width: 22em; }
+.creed__pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 48px var(--cds-col-gap); align-items: start; }   /* WF と同じ 2 等分（2026-10-17） */
+/* Vision も左頭（右寄せの転調は依頼側 2026-10-17「左頭に揃える」でやめた） */
+.creed__row--right { text-align: left; justify-items: start; }
+.creed__row--full.creed__row--right .ed-label { justify-self: start; }
+/* Mission は Purpose と同じ大きさ（依頼側 2026-10-17。詳細度を上げて確実に）。社名の由来の文は一段小さい */
+.creed .ed-statement.creed__md { font-size: clamp(28px, 2.7778vw, 40px); line-height: 1.4; letter-spacing: -0.01em; }
+/* 表示語（Vision の 1 語）: 文より一段大きい clamp(36, 3.8889vw, 56)。2 行の Mission と並べたときの釣り合い（依頼側 2026-10-17「LOVE & PEACE だけ大きくしていい。バランスを取りたい」。72 は大きすぎた） */
+.creed__word { font-family: var(--cds-font-display, var(--cds-font-en)); font-weight: 300; font-size: clamp(36px, 3.8889vw, 56px); line-height: 1.1; letter-spacing: -0.02em; color: var(--cds-text); }
+/* 名前の由来: 左右いっぱいの灰の面（bg-soft）の上に中央揃え。ティザーと同じ構成（2026-10-17） */
+.sec:has(.creed__name) { overflow-x: clip; }
+.creed__name { width: 100vw; margin-left: calc(50% - 50vw); padding: clamp(96px, 10vw, 144px) var(--cds-gutter); background: var(--cds-bg-soft); display: grid; justify-items: center; text-align: center; }
+.creed__name-in { display: grid; justify-items: center; gap: 24px; max-width: 760px; }
+.creed__name .ed-label { justify-self: center; }
+.creed__name-body { margin-top: 8px; text-align: center; color: var(--cds-text-body); }   /* 3 行の本文（依頼側 2026-10-17） */
+@media (max-width: 960px) {
+  .creed { gap: 96px; }
+  .creed__pair { grid-template-columns: 1fr; gap: 64px; }
+}
+@media (max-width: 767px) {
+  .creed { gap: 80px; }
+  .creed__word { font-size: 28px; line-height: 1.4; letter-spacing: -0.01em; }   /* SP では Purpose / Mission の文（28px）と同じ大きさ（依頼側 2026-10-17） */
+  .creed__name { padding: 72px var(--cds-gutter); }
+}
+
+/* 暗い水面の世界（.creed__name--world。デザイン案。依頼側 2026-10-24「暗い水面の世界で文字が光りながら入る。visual assets の写真が全面に広がり、activetheory.net/work のような世界観」「カチッとここのセクションで止まって、上記の世界観になる」）
+   面は画面の高さいっぱい（ヘッダーの下から）。canvas（creed-world.js）が、上 6 割に写真の面（いまは VISUAL ASSETS の面）、下に暗い水面の映り込みと光の粒を描く。
+   面の上端に吸着点（proximity）。文字は面が画面に入ったら光をまとってにじんだ状態から現れ、光が引いてくっきりした白に（ラベル → 見出し → 本文の順） */
+.creed__name--world { position: relative; min-height: 100svh; padding-top: calc(var(--cds-header-h) + 48px); padding-bottom: 48px; align-content: center; background: #05070c; overflow: hidden; isolation: isolate; scroll-snap-align: start; }
+html:has(.creed__name--world) { scroll-snap-type: y proximity; }
+.creed__world { position: absolute; inset: 0; width: 100%; height: 100%; display: block; z-index: -1; }
+.creed__world-label { position: absolute; left: 50%; top: 9%; transform: translateX(-50%); z-index: 0; font-family: var(--cds-font-label, var(--cds-font-en)); font-size: 11px; letter-spacing: 0.24em; text-indent: 0.24em; text-transform: uppercase; color: rgba(252, 251, 248, 0.28); pointer-events: none; }
+.creed__name--world .creed__name-in { position: relative; z-index: 1; }
+.creed__name--world .ed-label, .creed__name--world .creed__name-p { color: #fcfbf8; }
+.creed__name--world .creed__name-body { color: rgba(252, 251, 248, 0.82); }
+/* 文字が光りながら入る: 面が画面に入るまで隠し、.is-lit で順に（0.25s ずつ）。光は 1.8s で引く */
+.is-js .creed__name--world [data-reveal] { opacity: 0; transform: none; transition: none; }
+.creed__name--world.is-lit [data-reveal] { animation: creedGlowIn 1.8s cubic-bezier(0.25, 0.6, 0.25, 1) both; }
+.creed__name--world.is-lit [data-reveal]:nth-child(2) { animation-delay: 0.25s; }
+.creed__name--world.is-lit [data-reveal]:nth-child(3) { animation-delay: 0.5s; }
+@keyframes creedGlowIn {
+  0% { opacity: 0; transform: translateY(10px); filter: blur(8px); text-shadow: 0 0 26px rgba(200, 228, 255, 0.95), 0 0 60px rgba(150, 200, 255, 0.55); }
+  45% { opacity: 1; transform: none; filter: blur(0); text-shadow: 0 0 18px rgba(205, 230, 255, 0.7), 0 0 42px rgba(150, 200, 255, 0.3); }
+  100% { opacity: 1; transform: none; filter: none; text-shadow: 0 0 0 rgba(205, 230, 255, 0), 0 0 0 rgba(150, 200, 255, 0); }
+}
+.is-static .creed__name--world [data-reveal] { opacity: 1; animation: none; }
+@media (prefers-reduced-motion: reduce) { .creed__name--world [data-reveal] { opacity: 1 !important; animation: none !important; } html:has(.creed__name--world) { scroll-snap-type: none; } }
+@media (max-width: 767px) { .creed__name--world { min-height: 92svh; padding-top: calc(var(--cds-header-h) + 32px); } }
+/* 逆光の扉を右に置くので、PC は文字を左に（参考 oropress の配置）。SP は扉が上なので文字を下に */
+@media (min-width: 768px) {
+  .creed__name--world { justify-items: start; text-align: left; padding-left: max(var(--cds-gutter), 8vw); }
+  .creed__name--world .creed__name-in { justify-items: start; max-width: min(560px, 44vw); }
+  .creed__name--world .ed-label, .creed__name--world .creed__name-body { justify-self: start; text-align: left; }
+}
+@media (max-width: 767px) { .creed__name--world { align-content: end; padding-bottom: 14svh; } }
+
+/* 留まる（依頼側 2026-10-24「ここのセクションでカチッと止まる。文字が徐々にスムーズに表示される」）: 面の高さを 170svh にして、中の舞台（画面の高さ）を sticky で 70svh ぶん留める。上端で吸着。
+   文字は舞台が 9 割見えたら（.is-lit）ラベル → 見出し → 本文 1 行ずつ、0.45s ずつ、2.4s かけてにじみから澄んで現れる */
+.creed__name--world { height: calc(100svh + 340svh);   /* 滞留: 到着（70svh）のあと 270svh（2026-10-26「スクロールしたとき一定止まる（滞留）ようにする」で 70 → 150svh、同日「もう少しこのセクションに止まるように。まだすぐにスクロールできてしまう」で 340svh に） */ min-height: 0; padding: 0; display: block; overflow: visible; align-content: normal; justify-items: normal; }   /* align-content が block にも効き、舞台が面の中ほどへ下がっていた */   /* overflow: hidden だと sticky が面の中でしか効かない */
+.creed__stage { position: sticky; top: 0; width: 100%; justify-self: stretch; height: 100svh; display: grid; align-content: center; justify-items: inherit; padding: calc(var(--cds-header-h) + 48px) max(var(--cds-gutter), 8vw) 48px; overflow: hidden; isolation: isolate; }
+@media (min-width: 768px) { .creed__stage { justify-items: start; } }
+@media (max-width: 767px) { .creed__name--world { height: calc(100svh + 340svh); align-content: normal; padding: 0; } .creed__stage { justify-items: center; align-content: end; padding: calc(var(--cds-header-h) + 32px) var(--cds-gutter) 8svh; } }
+.creed__name--world.is-lit [data-reveal] { animation: creedGlowIn 2.4s cubic-bezier(0.22, 0.61, 0.25, 1) both; }
+.creed__name--world.is-lit [data-reveal]:nth-child(2) { animation-delay: 0.45s; }
+.creed__name--world.is-lit .creed__name-body { animation: none; opacity: 1; }
+.creed__name--world .creed__line { display: inline-block; opacity: 0; }
+.creed__name--world.is-lit .creed__line { animation: creedGlowIn 2.4s cubic-bezier(0.22, 0.61, 0.25, 1) both; animation-delay: calc(0.9s + var(--i, 0) * 0.45s); }
+.is-static .creed__name--world .creed__line { opacity: 1; animation: none; }
+@media (prefers-reduced-motion: reduce) { .creed__name--world .creed__line { opacity: 1 !important; animation: none !important; } .creed__name--world { height: auto; } .creed__stage { position: relative; } }
+
+/* 文字の出方（2026-10-24「文字の登場の仕方もインタラクションを入れる。上品に」）:
+   ラベル ＝ 広い字間から 0.14em へ締まりながら現れる（1.8s）。見出し ＝ 1 文字ずつ、ぼかしから澄んで少し上がり、淡く光ってから落ち着く（1 文字 1.4s、35ms ずつ）。
+   本文 ＝ 1 行ずつ、左から柔らかな光の幕が引いて現れる（1.6s、0.4s ずつ） */
+.creed__name--world.is-lit .ed-label[data-reveal] { animation: creedLabel 1.8s cubic-bezier(0.22, 0.61, 0.25, 1) both; }
+@keyframes creedLabel { 0% { opacity: 0; letter-spacing: 0.6em; filter: blur(4px); } 100% { opacity: 1; letter-spacing: 0.14em; filter: none; } }
+.creed__name--world .creed__name-p.is-split { opacity: 1 !important; animation: none !important; }
+.creed__name--world .creed__ch { display: inline-block; opacity: 0; white-space: pre; }
+.creed__name--world.is-lit .creed__ch { animation: creedChar 1.4s cubic-bezier(0.22, 0.61, 0.25, 1) both; animation-delay: calc(0.45s + var(--ci, 0) * 0.035s); }
+@keyframes creedChar {
+  0% { opacity: 0; transform: translateY(0.35em); filter: blur(8px); text-shadow: 0 0 18px rgba(205, 230, 255, 0.9); }
+  55% { opacity: 1; transform: none; filter: blur(0); text-shadow: 0 0 14px rgba(205, 230, 255, 0.55); }
+  100% { opacity: 1; transform: none; filter: none; text-shadow: 0 0 0 rgba(205, 230, 255, 0); }
+}
+.creed__name--world.is-lit .creed__line { animation: creedSweep 1.6s cubic-bezier(0.3, 0.5, 0.2, 1) both; animation-delay: calc(1.3s + var(--i, 0) * 0.4s); -webkit-mask-image: linear-gradient(90deg, #000 42%, rgba(0, 0, 0, 0.4) 50%, transparent 58%); mask-image: linear-gradient(90deg, #000 42%, rgba(0, 0, 0, 0.4) 50%, transparent 58%); -webkit-mask-size: 260% 100%; mask-size: 260% 100%; }
+@keyframes creedSweep { 0% { opacity: 1; -webkit-mask-position: 100% 0; mask-position: 100% 0; } 100% { opacity: 1; -webkit-mask-position: 0% 0; mask-position: 0% 0; } }
+@media (prefers-reduced-motion: reduce) { .creed__name--world .creed__ch { opacity: 1 !important; animation: none !important; } }

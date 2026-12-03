@@ -1,0 +1,37 @@
+/* invite-gold — 招待のボタン（.invite / WAITLIST）をシャンパンゴールドに（デザイン案だけ。project.json の css で読む。ワイヤーは _editorial.css のまま）。
+   依頼側 2026-10-24「ホバーしたくなるように、ラグジュアリー感のあるキランとシャンパンゴールドの色が付く。ホバーするとさらに光る」
+   →「グラデーションや光彩の効果を抑える。安っぽいので。シャンパンゴールドでさりげなく高級感を演出」:
+   ・普段: 枠と文字は単色のシャンパンゴールド（グラデーション・星・外へのにじみは付けない）。10s に 1 回、ごく淡い光（7%）が 1.6s かけてゆっくり横切る（同日「キランと光る効果、もう少しさりげなく。わざとらしいので」）
+   ・hover: ほぼ平らなシャンパンゴールドが左から満ち（0.6s）、文字は墨。光は 1 回だけ淡く横切る。外への光彩は付けない
+   白地の案（pci-design-light）は金を一段深くする（白の上で淡い金は読めない） */
+.invite { --gold: #cdb38c; --gold-hi: #f4e9d2; --gold-fill: #cbb089; --gold-fill2: #c2a57d; --gold-ink: #17130d; border-color: var(--gold); color: var(--gold); transition: color 0.6s var(--cds-ease), border-color 0.6s var(--cds-ease); }
+html:has(link[href*="pci-design-light"]) .invite { --gold: #8c6a45; --gold-hi: #c7a57c; --gold-fill: #9a7750; --gold-fill2: #8e6c47; --gold-ink: #fcfbf8; }
+/* 光（2026-10-25「キランと光るエフェクト、安っぽいので変える。Claude の実行中の表示くらいのさりげない光で」）:
+   ボタンを横切る光の帯をやめ、文字の中だけを淡い光がゆっくり左から右へ通り続ける（文字の色はそのまま、光の所だけ少し明るい金。3.2s で 1 回、切れ目なく） */
+.invite__fill { display: none; }
+.invite__t { background: linear-gradient(100deg, var(--gold) 0%, var(--gold) 42%, var(--gold-hi) 50%, var(--gold) 58%, var(--gold) 100%); background-size: 300% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: inviteShimmer 3.2s linear infinite; }
+@keyframes inviteShimmer { from { background-position: 90% 0; } to { background-position: 10% 0; } }
+/* hover: ほぼ平らなシャンパンゴールドが左から満ちる。文字は墨 */
+.invite::after { content: ""; position: absolute; inset: 0; z-index: 0; background: linear-gradient(115deg, var(--gold-fill), var(--gold-fill2)); transform: scaleX(0); transform-origin: left center; transition: transform 0.9s var(--cds-ease); }
+@media (hover: hover) {
+  .invite:hover { color: var(--gold-ink); border-color: var(--gold-fill); }
+  .invite:hover::after { transform: scaleX(1); transition-duration: 0.6s; }
+  .invite:hover .invite__t { background: none; color: var(--gold-ink); animation: none; }   /* hover は金が満ちて文字は墨（光は止める） */
+}
+.invite--off::after { display: none; }
+.invite--off .invite__t { animation: none; }
+@media (prefers-reduced-motion: reduce) { .invite__t { animation: none; background: none; color: var(--gold); } }
+.is-static .invite__t { animation: none; background: none; color: var(--gold); }
+/* 文言と大きさ（2026-10-25「ボタンの文言、文字を大きくしつつ WAITLIST → REQUEST AN INVITATION に」）: 12px → 15px（SP 14px）、字間 0.16em。長い文言でも 1 行に収まるよう左右の余白は詰める */
+.ofr__tsr-cta .invite { font-size: 15px; letter-spacing: 0.16em; padding: 0 24px; }
+@media (max-width: 767px) { .ofr__tsr-cta .invite { font-size: 14px; letter-spacing: 0.12em; padding: 0 16px; } }
+/* 受付前（2026-11-25「オープンまでお待ちください」）: Luxury AI のボタンを、同じ位置・大きさのまま押せない状態に。
+   文言 COMING SOON、枠と文字の金を薄く（55%）、光・hover・リンクなし、カーソルは矢印のまま。
+   字数が少なく枠の中が空いて見えないよう、字間を広げて REQUEST AN INVITATION の幅（PC 241px / SP 214px）に近づける（0.5em で 197px / SP 0.4em で 169px）。
+   フォームができたら: index.html の span.invite--soon を元の a（href=フォームの URL）と文言 Request an invitation に戻し、下の一文も「ご案内は順にお送りします」に戻す。このブロックは消してよい */
+.invite--soon { --gold-soft: color-mix(in srgb, var(--gold) 55%, transparent); border-color: var(--gold-soft); cursor: default; }
+.invite--soon .invite__t { animation: none; background: none; color: var(--gold-soft); }
+.invite--soon::after { display: none; }
+@media (hover: hover) { .invite--soon:hover { color: var(--gold-soft); border-color: var(--gold-soft); } .invite--soon:hover .invite__t { color: var(--gold-soft); } }
+.ofr__tsr-cta .invite--soon { letter-spacing: 0.5em; text-indent: 0.5em; }
+@media (max-width: 767px) { .ofr__tsr-cta .invite--soon { letter-spacing: 0.4em; text-indent: 0.4em; } }

@@ -1,0 +1,4 @@
+/* media-gl — Owned Media の面の動くグラフィック（media-gl.js と組。デザイン案だけ）。枠・角丸・開き方は VISUAL ASSETS（va-shape）のまま、中に canvas を敷く */
+.va--gl .va__in { background: #1e1f24; }
+.va--gl .va__label { display: none; }
+.media-gl { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }

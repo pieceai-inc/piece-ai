@@ -1,0 +1,77 @@
+/* visuals-grid-editorial — 写真の非対称グリッド（12 列）
+   出典: Master Prompt §10 / §15、Wireframe .exp-4 / .env-grid。列の間は --cds-g（32）、行の間 64。
+   offset は以前「下げ」で段差を付けていたが、白地では中途半端に見えた（依頼側 2026-10-17「段差、レイアウトが中途半端なので高さ揃える」）。いまは各段の高さを横長（16:9）が決め、縦長はその高さに合わせて伸びる */
+.vgr__head { display: grid; gap: 24px; margin-bottom: var(--cds-blk); }
+/* 章名の下の本文（People と同じ構成: 章名 ＋ 本文。以前は表示語の大きさで 2 行置いていたが「見出しが 2 つに見える」依頼側 2026-10-17）。1 行 1 段落、760 まで */
+.vgr__statement { margin-top: 16px; max-width: 760px; display: grid; gap: 8px; }
+.is-js .vgr__statement.ed-late > [data-reveal="up"] { transition-delay: calc(var(--cds-delay-reveal) + 0.2s + var(--i, 0) * 0.06s); }
+.vgr__head .ed-title + .vgr__statement { margin-top: 8px; }
+.vgr__label { margin-bottom: 0; }
+/* 小項目の見出し（章名なし、ラベルだけ。Environment）: What we do の「提供するもの」「協業・研究」と同じ型（offer-rows-editorial.css の .ofr__partners > .ed-label）。
+   見出し 16px / 500 / 0.04em / 文字色（大文字にしない）、見出し → 最初の面 PC 20 / SP 16、面 → 名前 12、SP の名前 → 次の面 40、名前は 14px / 0.04em / 本文色（依頼側 2026-10-20「Environment も上記のルールに合わせる」） */
+.vgr__head--sub { gap: 0; margin-bottom: 20px; }
+.vgr__head--sub .vgr__label { font-size: 16px; line-height: 1.5; letter-spacing: 0.04em; text-transform: none; color: var(--cds-text); }
+.vgr__head--sub + .vgr .vgr__cap { letter-spacing: 0.04em; line-height: 1.6; color: var(--cds-text-body); }
+.vgr { display: grid; gap: 48px var(--cds-g); }
+.vgr__item { display: grid; gap: 12px; align-content: start; }
+.vgr__cap { font-size: 14px; line-height: 1.7; letter-spacing: 0.06em; color: var(--cds-text-secondary); }
+/* offset: 1 段目 8 列横長 ＋ 4 列、2 段目 4 列 ＋ 8 列横長。段の高さは横長が決め、隣の面は同じ高さに伸びる（上下が揃う） */
+.vgr--offset { grid-template-columns: repeat(12, minmax(0, 1fr)); align-items: stretch; }
+.vgr--offset .vgr__item { grid-template-rows: minmax(0, 1fr) auto; }
+.vgr--offset .vgr__item:nth-child(4n + 1) { grid-column: 1 / 9; }
+.vgr--offset .vgr__item:nth-child(4n + 2) { grid-column: 9 / 13; }
+.vgr--offset .vgr__item:nth-child(4n + 3) { grid-column: 1 / 5; }
+.vgr--offset .vgr__item:nth-child(4n + 4) { grid-column: 5 / 13; }
+.vgr--offset .vgr__item:nth-child(4n + 2) .va, .vgr--offset .vgr__item:nth-child(4n + 3) .va { aspect-ratio: auto; height: 100%; min-height: 0; }
+/* trio: 縦長 1 枚が 2 段ぶち抜き（高さは右の 2 枚で決まる）＋ 右に横長 2 枚 */
+.vgr--trio { grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 32px var(--cds-g); }
+.vgr--trio .vgr__item:nth-child(1) { grid-column: 1 / 7; grid-row: 1 / 3; grid-template-rows: minmax(0, 1fr) auto; }
+.vgr--trio .vgr__item:nth-child(1) .va { aspect-ratio: auto; height: 100%; min-height: 0; }
+.vgr--trio .vgr__item:nth-child(n + 2) { grid-column: 7 / 13; }
+/* pair: 2 列 */
+.vgr--pair { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+/* band-pair: 1 枚目は全幅の横長、2・3 枚目は同じ大きさで横並び（高さが揃う）。Environment（依頼側 2026-10-17「同じ写真の大きさで横並びにし、高さを揃える」） */
+.vgr--band-pair { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+.vgr--band-pair .vgr__item:nth-child(1) { grid-column: 1 / 13; }
+.vgr--band-pair .vgr__item:nth-child(n + 2) { grid-column: span 6; }
+@media (max-width: 960px) {
+  .vgr--offset .vgr__item:nth-child(4n + 1), .vgr--offset .vgr__item:nth-child(4n + 4) { grid-column: 1 / 13; }
+  .vgr--offset .vgr__item:nth-child(4n + 2) { grid-column: 1 / 7; }
+  .vgr--offset .vgr__item:nth-child(4n + 3) { grid-column: 7 / 13; }
+  .vgr--offset .vgr__item:nth-child(4n + 2) .va, .vgr--offset .vgr__item:nth-child(4n + 3) .va { aspect-ratio: var(--va-ratio, 4 / 5); height: auto; }
+  .vgr--trio .vgr__item:nth-child(1) { grid-column: 1 / 13; grid-row: auto; }
+  .vgr--trio .vgr__item:nth-child(1) .va { aspect-ratio: var(--va-ratio, 3 / 4); height: auto; }
+  .vgr--trio .vgr__item:nth-child(n + 2) { grid-column: 1 / 13; }
+}
+@media (max-width: 767px) {
+  /* 12 列のまま畳むと列が 0 でも gap 11 本が残り 352px で横に溢れる（375 で実測）。SP は 1 列の格子に組み直す */
+  .vgr, .vgr--offset, .vgr--trio, .vgr--pair, .vgr--band-pair { grid-template-columns: 1fr; gap: 40px; }
+  .vgr--offset .vgr__item:nth-child(n), .vgr--trio .vgr__item:nth-child(n), .vgr--band-pair .vgr__item:nth-child(n) { grid-column: auto; grid-row: auto; }
+  .vgr--offset .vgr__item .va { aspect-ratio: 4 / 5; height: auto; }   /* SP は 4 枚とも同じ高さ（4:5。依頼側 2026-10-17「Global AI Conference だけ写真の高さがない。他と揃える」） */
+  #experiences .vgr--offset .vgr__item .va { aspect-ratio: 8 / 5; }   /* Experiences だけ: 2026-11-08「スマホ版は高さを半分にして横長四角に」。幅そのまま・高さ半分（4:5 → 8:5）。4 枚とも同じ比 */
+  /* 同日「横長にしたのはいいが、人物の指と旗の先端が見切れる。トリミングを整える」: 2 枚目（ゴルフ）と 3 枚目（音楽フェス）は元が縦 4:5（1200×1500 / 2400×3000）で、
+     8:5 の枠には高さの半分しか入らない。中央で切ると上の旗の先端（4%）と挙げた手（5%）が落ちるので、見せる帯を上端から（0〜50%）に。元が 16:9 の 1・4 枚目は中央のまま */
+  #experiences .vgr--offset .vgr__item:nth-child(2) .va img { object-position: 50% 0%; }   /* 音楽フェスは 2026-11-08 に横長の写真へ差し替えたので中央のまま */
+  .vgr__statement { max-width: none; }
+  .vgr__head--sub { margin-bottom: 16px; }   /* 見出し → 最初の面 16（What we do の SP と同じ） */
+}
+
+/* Experiences の 2 段目（2026-11-08「ライブの写真は添付に差し替える。写真も横長にしてレイアウト調整」）:
+   音楽フェスの写真を横長（3:2）に替えたので、2 段目の左右を入れ替える。PC は 左に Pickleball（4 列・段の高さに合わせる）、右に 音楽フェス（8 列・16:9）。
+   1 段目（左 8 列の横長 ＋ 右 4 列）と互い違いのまま。960 以下は 音楽フェス を Golf の隣で 3:2、Pickleball は全幅。SP は 1 列（並びは元のまま） */
+#experiences .vgr--offset .vgr__item:nth-child(3) { grid-column: 5 / 13; grid-row: 2; }
+#experiences .vgr--offset .vgr__item:nth-child(4) { grid-column: 1 / 5; grid-row: 2; }
+#experiences .vgr--offset .vgr__item:nth-child(3) .va { aspect-ratio: 16 / 9; height: auto; }
+#experiences .vgr--offset .vgr__item:nth-child(4) .va { aspect-ratio: auto; height: 100%; min-height: 0; }
+@media (max-width: 960px) {
+  #experiences .vgr--offset .vgr__item:nth-child(3) { grid-column: 7 / 13; grid-row: auto; }
+  #experiences .vgr--offset .vgr__item:nth-child(4) { grid-column: 1 / 13; grid-row: auto; }
+  #experiences .vgr--offset .vgr__item:nth-child(3) .va { aspect-ratio: 3 / 2; }
+  #experiences .vgr--offset .vgr__item:nth-child(2) .va { aspect-ratio: auto; height: 100%; min-height: 0; }
+  #experiences .vgr--offset .vgr__item:nth-child(2) .va img { object-position: 50% 0%; }
+  #experiences .vgr--offset .vgr__item:nth-child(4) .va { aspect-ratio: var(--va-ratio, 16 / 9); height: auto; }
+}
+@media (max-width: 767px) {
+  #experiences .vgr--offset .vgr__item:nth-child(n) { grid-column: auto; grid-row: auto; }
+  #experiences .vgr--offset .vgr__item:nth-child(n) .va { aspect-ratio: 8 / 5; height: auto; }
+}
